@@ -156,3 +156,46 @@ def test_profile_survives_new_client(api):
         response = another_client.get("/users/me", headers=headers)
     assert response.status_code == 200
     assert response.json()["stats"]["completed_missions"] == 1
+
+
+def test_xp_awarded_once_and_profile_total_updates(api):
+    """XP is awarded on completion, counted once and summed in the profile."""
+    client, _ = api
+    headers = sign_in(client)
+
+    def total_xp():
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]["total_xp"]
+
+    assert total_xp() == 0
+
+    first = client.post(
+        "/users/me/missions", json={"mission_id": 2}, headers=headers
+    )
+    assert first.status_code == 201
+    assert first.json()["earned_xp"] == 0
+    assert total_xp() == 0
+
+    first_url = f"/users/me/missions/{first.json()['id']}/complete"
+    completed = client.post(first_url, headers=headers)
+    assert completed.status_code == 200
+    assert completed.json()["user_mission"]["earned_xp"] == 30
+    assert total_xp() == 30
+
+    assert client.post(first_url, headers=headers).status_code == 409
+    assert total_xp() == 30
+
+    second = client.post(
+        "/users/me/missions", json={"mission_id": 1}, headers=headers
+    )
+    assert second.status_code == 201
+    assert total_xp() == 30
+
+    second_url = f"/users/me/missions/{second.json()['id']}/complete"
+    completed = client.post(second_url, headers=headers)
+    assert completed.status_code == 200
+    assert completed.json()["user_mission"]["earned_xp"] == 50
+    assert total_xp() == 80
+    profile = client.get("/users/me", headers=headers).json()
+    assert profile["stats"]["completed_missions"] == 2

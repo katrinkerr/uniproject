@@ -75,8 +75,8 @@ def _progress_stats(db, user_id: int) -> ProgressStats:
     attempts = db.scalars(
         select(UserMission).where(UserMission.user_id == user_id)
     ).all()
-    total_xp = sum(attempt.earned_xp for attempt in attempts)
     finished = [attempt for attempt in attempts if attempt.status == "completed"]
+    total_xp = sum(attempt.earned_xp for attempt in finished)
     dates = {
         datetime.fromtimestamp(attempt.completed_at, tz=LOCAL_TZ).date()
         for attempt in finished
