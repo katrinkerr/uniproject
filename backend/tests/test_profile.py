@@ -247,3 +247,67 @@ def test_level_and_progress_calculation(api):
     assert stats["xp_to_next_level"] == 450
     assert stats["completed_missions"] == 11
 
+
+def test_daily_streak_rules(api, monkeypatch):
+    """Check daily streak growth, duplicates and resets."""
+    from datetime import date, datetime, timedelta
+
+    from plot_api.user_missions import LOCAL_TZ
+
+    client, sessions = api
+    today = date(2026, 11, 30)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            fixed = datetime(2026, 11, 30, 12, tzinfo=LOCAL_TZ)
+            return fixed.astimezone(tz) if tz else fixed.replace(tzinfo=None)
+
+    monkeypatch.setattr(user_missions, "datetime", FrozenDatetime)
+
+    def set_completion_day(attempt_id: int, days_ago: int):
+        day = today - timedelta(days=days_ago)
+        local_noon = datetime(
+            day.year, day.month, day.day, 12, tzinfo=LOCAL_TZ
+        )
+
+        with sessions() as db:
+            attempt = db.get(UserMission, attempt_id)
+            attempt.completed_at = int(local_noon.timestamp())
+            db.commit()
+
+    headers = sign_in(client)
+
+    def streak() -> int:
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]["streak_days"]
+
+    assert streak() == 0
+
+    # First mission today
+    first = finish_mission(client, headers, 2)
+    set_completion_day(first, 0)
+    assert streak() == 1
+
+    # Another mission today must not increase the streak
+    second = finish_mission(client, headers, 1)
+    set_completion_day(second, 0)
+    assert streak() == 1
+
+    # Completed yesterday and today
+    set_completion_day(first, 1)
+    assert streak() == 2
+
+    # Yesterday was skipped
+    set_completion_day(first, 2)
+    assert streak() == 1
+
+    # No completion today or yesterday
+    set_completion_day(second, 2)
+    assert streak() == 0
+
+    # New completion starts a new streak
+    third = finish_mission(client, headers, 3)
+    set_completion_day(third, 0)
+    assert streak() == 1
