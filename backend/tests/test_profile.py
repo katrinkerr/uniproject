@@ -199,3 +199,51 @@ def test_xp_awarded_once_and_profile_total_updates(api):
     assert total_xp() == 80
     profile = client.get("/users/me", headers=headers).json()
     assert profile["stats"]["completed_missions"] == 2
+
+
+def test_level_and_progress_calculation(api):
+    """Check level-up, remaining XP and total XP preservation."""
+    client, _ = api
+    headers = sign_in(client)
+
+    def get_stats():
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]
+
+    # New user: level 1, 0 XP.
+    stats = get_stats()
+    assert stats["total_xp"] == 0
+    assert stats["level"] == 1
+    assert stats["xp_in_level"] == 0
+    assert stats["xp_to_next_level"] == 500
+
+    # Complete 9 missions worth 50 XP each.
+    for _ in range(9):
+        finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 450
+    assert stats["level"] == 1
+    assert stats["xp_in_level"] == 450
+    assert stats["xp_to_next_level"] == 50
+
+    # 10th mission: reach exactly 500 XP and level up.
+    finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 500
+    assert stats["level"] == 2
+    assert stats["xp_in_level"] == 0
+    assert stats["xp_to_next_level"] == 500
+
+    # Another mission: progress on level 2.
+    finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 550
+    assert stats["level"] == 2
+    assert stats["xp_in_level"] == 50
+    assert stats["xp_to_next_level"] == 450
+    assert stats["completed_missions"] == 11
+
