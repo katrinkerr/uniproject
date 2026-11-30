@@ -156,3 +156,158 @@ def test_profile_survives_new_client(api):
         response = another_client.get("/users/me", headers=headers)
     assert response.status_code == 200
     assert response.json()["stats"]["completed_missions"] == 1
+
+
+def test_xp_awarded_once_and_profile_total_updates(api):
+    """XP is awarded on completion, counted once and summed in the profile."""
+    client, _ = api
+    headers = sign_in(client)
+
+    def total_xp():
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]["total_xp"]
+
+    assert total_xp() == 0
+
+    first = client.post(
+        "/users/me/missions", json={"mission_id": 2}, headers=headers
+    )
+    assert first.status_code == 201
+    assert first.json()["earned_xp"] == 0
+    assert total_xp() == 0
+
+    first_url = f"/users/me/missions/{first.json()['id']}/complete"
+    completed = client.post(first_url, headers=headers)
+    assert completed.status_code == 200
+    assert completed.json()["user_mission"]["earned_xp"] == 30
+    assert total_xp() == 30
+
+    assert client.post(first_url, headers=headers).status_code == 409
+    assert total_xp() == 30
+
+    second = client.post(
+        "/users/me/missions", json={"mission_id": 1}, headers=headers
+    )
+    assert second.status_code == 201
+    assert total_xp() == 30
+
+    second_url = f"/users/me/missions/{second.json()['id']}/complete"
+    completed = client.post(second_url, headers=headers)
+    assert completed.status_code == 200
+    assert completed.json()["user_mission"]["earned_xp"] == 50
+    assert total_xp() == 80
+    profile = client.get("/users/me", headers=headers).json()
+    assert profile["stats"]["completed_missions"] == 2
+
+
+def test_level_and_progress_calculation(api):
+    """Check level-up, remaining XP and total XP preservation."""
+    client, _ = api
+    headers = sign_in(client)
+
+    def get_stats():
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]
+
+    # New user: level 1, 0 XP.
+    stats = get_stats()
+    assert stats["total_xp"] == 0
+    assert stats["level"] == 1
+    assert stats["xp_in_level"] == 0
+    assert stats["xp_to_next_level"] == 500
+
+    # Complete 9 missions worth 50 XP each.
+    for _ in range(9):
+        finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 450
+    assert stats["level"] == 1
+    assert stats["xp_in_level"] == 450
+    assert stats["xp_to_next_level"] == 50
+
+    # 10th mission: reach exactly 500 XP and level up.
+    finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 500
+    assert stats["level"] == 2
+    assert stats["xp_in_level"] == 0
+    assert stats["xp_to_next_level"] == 500
+
+    # Another mission: progress on level 2.
+    finish_mission(client, headers, 1)
+
+    stats = get_stats()
+    assert stats["total_xp"] == 550
+    assert stats["level"] == 2
+    assert stats["xp_in_level"] == 50
+    assert stats["xp_to_next_level"] == 450
+    assert stats["completed_missions"] == 11
+
+
+def test_daily_streak_rules(api, monkeypatch):
+    """Check daily streak growth, duplicates and resets."""
+    from datetime import date, datetime, timedelta
+
+    from plot_api.user_missions import LOCAL_TZ
+
+    client, sessions = api
+    today = date(2026, 11, 30)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            fixed = datetime(2026, 11, 30, 12, tzinfo=LOCAL_TZ)
+            return fixed.astimezone(tz) if tz else fixed.replace(tzinfo=None)
+
+    monkeypatch.setattr(user_missions, "datetime", FrozenDatetime)
+
+    def set_completion_day(attempt_id: int, days_ago: int):
+        day = today - timedelta(days=days_ago)
+        local_noon = datetime(
+            day.year, day.month, day.day, 12, tzinfo=LOCAL_TZ
+        )
+
+        with sessions() as db:
+            attempt = db.get(UserMission, attempt_id)
+            attempt.completed_at = int(local_noon.timestamp())
+            db.commit()
+
+    headers = sign_in(client)
+
+    def streak() -> int:
+        response = client.get("/users/me", headers=headers)
+        assert response.status_code == 200
+        return response.json()["stats"]["streak_days"]
+
+    assert streak() == 0
+
+    # First mission today
+    first = finish_mission(client, headers, 2)
+    set_completion_day(first, 0)
+    assert streak() == 1
+
+    # Another mission today must not increase the streak
+    second = finish_mission(client, headers, 1)
+    set_completion_day(second, 0)
+    assert streak() == 1
+
+    # Completed yesterday and today
+    set_completion_day(first, 1)
+    assert streak() == 2
+
+    # Yesterday was skipped
+    set_completion_day(first, 2)
+    assert streak() == 1
+
+    # No completion today or yesterday
+    set_completion_day(second, 2)
+    assert streak() == 0
+
+    # New completion starts a new streak
+    third = finish_mission(client, headers, 3)
+    set_completion_day(third, 0)
+    assert streak() == 1

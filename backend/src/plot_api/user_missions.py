@@ -18,6 +18,7 @@ router = APIRouter(prefix="/users/me/missions", tags=["User Missions"])
 MissionStatus = Literal["in_progress", "completed"]
 MISSION_BY_ID = {mission.id: mission for mission in MISSIONS}
 LOCAL_TZ = ZoneInfo("Europe/Kyiv")
+XP_PER_LEVEL = 500
 
 
 class StartMissionRequest(BaseModel):
@@ -75,8 +76,11 @@ def _progress_stats(db, user_id: int) -> ProgressStats:
     attempts = db.scalars(
         select(UserMission).where(UserMission.user_id == user_id)
     ).all()
-    total_xp = sum(attempt.earned_xp for attempt in attempts)
     finished = [attempt for attempt in attempts if attempt.status == "completed"]
+    total_xp = sum(attempt.earned_xp for attempt in finished)
+    level = 1 + total_xp // XP_PER_LEVEL
+    xp_in_level = total_xp % XP_PER_LEVEL
+    xp_to_next_level = XP_PER_LEVEL - xp_in_level
     dates = {
         datetime.fromtimestamp(attempt.completed_at, tz=LOCAL_TZ).date()
         for attempt in finished
@@ -94,9 +98,9 @@ def _progress_stats(db, user_id: int) -> ProgressStats:
 
     return ProgressStats(
         total_xp=total_xp,
-        level=1 + total_xp // 500,
-        xp_in_level=total_xp % 500,
-        xp_to_next_level=500 - total_xp % 500,
+        level=level,
+        xp_in_level=xp_in_level,
+        xp_to_next_level=xp_to_next_level,
         completed_missions=len(finished),
         active_missions=sum(
             attempt.status == "in_progress" for attempt in attempts
