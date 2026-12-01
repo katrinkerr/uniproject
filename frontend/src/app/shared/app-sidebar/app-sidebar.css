@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--muted, #8fa6d6);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.nav-item--active {
+  border: 1px solid rgba(120, 170, 255, 0.4);
+  background: rgba(79, 141, 255, 0.3);
+  color: var(--text, #eaf1ff);
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    flex-direction: row;
+    padding: 0 0 12px;
+  }
+}

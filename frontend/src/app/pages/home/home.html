@@ -6,18 +6,14 @@
         <span class="logout-error" role="alert">{{ logoutError() }}</span>
       }
       <button class="icon-btn" aria-label="Сповіщення">🔔</button>
-      <button class="icon-btn" aria-label="Налаштування">⚙️</button>
+      <button class="icon-btn" type="button" aria-label="Налаштування" (click)="openSettings()">⚙️</button>
       <button class="logout-btn" [disabled]="loggingOut()" (click)="logout()">
         {{ loggingOut() ? 'Вихід...' : 'Вийти' }}
       </button>
     </div>
   </header>
 
-  <nav class="sidebar" aria-label="Головне меню">
-    <a class="nav-item nav-item--active" routerLink="/home">🏠 <span>Головна</span></a>
-    <a class="nav-item" href="#">👥 <span>Друзі</span></a>
-    <a class="nav-item" routerLink="/profile">👤 <span>Профіль</span></a>
-  </nav>
+  <app-sidebar activePage="home" />
 
   <main class="content">
     <!-- ГОЛОВНА КАРТКА: міняється залежно від стану -->

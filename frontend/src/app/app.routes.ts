@@ -24,6 +24,12 @@ export const routes: Routes = [
       import('./pages/profile/profile').then((module) => module.Profile),
   },
   {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/settings/settings').then((module) => module.Settings),
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/reg/reg').then((module) => module.RegisterComponent),

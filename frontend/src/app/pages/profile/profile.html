@@ -3,15 +3,11 @@
     <span class="logo">PLOT.</span>
     <div class="topbar__actions">
       <button class="icon-btn" type="button" aria-label="Сповіщення">🔔</button>
-      <button class="icon-btn" type="button" aria-label="Налаштування">⚙️</button>
+      <button class="icon-btn" type="button" aria-label="Налаштування" (click)="openSettings()">⚙️</button>
     </div>
   </header>
 
-  <nav class="sidebar" aria-label="Головне меню">
-    <a class="nav-item" routerLink="/home">Головна</a>
-    <a class="nav-item" href="#">Друзі</a>
-    <a class="nav-item nav-item--active" routerLink="/profile">Профіль</a>
-  </nav>
+  <app-sidebar activePage="profile" />
 
   <main class="profile">
     <section class="card hero">

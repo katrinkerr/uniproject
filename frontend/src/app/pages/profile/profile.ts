@@ -7,9 +7,10 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { AppSidebar } from '../../shared/app-sidebar/app-sidebar';
 import {
   MissionApiService,
   MissionCategory,
@@ -49,7 +50,7 @@ interface StoredProfile {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink, AvatarIconComponent],
+  imports: [AppSidebar, AvatarIconComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -191,6 +192,10 @@ export class Profile implements OnInit {
 
   startSurvey(): void {
     void this.router.navigate(['/']);
+  }
+
+  openSettings(): void {
+    void this.router.navigate(['/settings']);
   }
 
   addFriend(): void {
