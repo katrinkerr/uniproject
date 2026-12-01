@@ -49,13 +49,6 @@
 .logout-btn:disabled { opacity: .6; cursor: wait; }
 .logout-error { color: #ff9d9d; font-size: .75rem; }
 
-.sidebar { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
-.nav-item {
-  display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px;
-  color: var(--muted); text-decoration: none; font-size: .9rem;
-}
-.nav-item--active { background: rgba(79,141,255,.3); color: var(--text); border: 1px solid rgba(120,170,255,.4); }
-
 /* ---------- hero ---------- */
 .content { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .hero {
@@ -165,7 +158,6 @@
 
 @media (max-width: 800px) {
   .app { grid-template-columns: 1fr; }
-  .sidebar { flex-direction: row; }
   .random__cards, .generate, .stats, .lower, .my-missions { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }

@@ -1,6 +1,6 @@
 :host {
   --text: #edf4ff;
-  --muted: #96b0d8;
+  --muted: #8fa6d6;
   --accent: #52afff;
   --border: rgba(145, 188, 255, 0.26);
   --glass: rgba(46, 91, 169, 0.34);
@@ -15,11 +15,9 @@
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
   grid-template-rows: 52px 1fr;
-  column-gap: 18px;
+  column-gap: 20px;
   padding: 0 24px 24px;
-  background:
-    linear-gradient(rgba(22, 54, 119, 0.12), rgba(8, 22, 69, 0.28)),
-    radial-gradient(ellipse at 24% 0%, #1c4b9e 0%, #102c72 48%, #09183f 100%);
+  background: radial-gradient(ellipse at 20% 0%, #11307a 0%, #0a1a44 70%);
 }
 
 .topbar {
@@ -32,8 +30,7 @@
 }
 
 .logo {
-  font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.08em;
 }
 
@@ -47,32 +44,10 @@
   height: 32px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   font: 800 11px 'Nunito', system-ui, sans-serif;
   cursor: pointer;
-}
-
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 12px;
-}
-
-.nav-item {
-  padding: 10px 12px;
-  border-radius: 11px;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.nav-item--active {
-  background: rgba(65, 139, 222, 0.28);
-  border: 1px solid rgba(138, 187, 255, 0.22);
-  color: var(--text);
 }
 
 .profile {

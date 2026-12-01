@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { AppSidebar } from '../../shared/app-sidebar/app-sidebar';
 import {
   Mission,
   MissionApiService,
@@ -16,7 +17,7 @@ interface Category { id: MissionCategory; label: string; icon: string; }
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink],
+  imports: [AppSidebar],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -124,6 +125,10 @@ export class Home {
 
   back(): void {
     this.view.set('home');
+  }
+
+  openSettings(): void {
+    void this.router.navigate(['/settings']);
   }
 
   logout(): void {

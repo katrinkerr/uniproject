@@ -1,0 +1,15 @@
+<nav class="sidebar" aria-label="Головне меню">
+  <a
+    class="nav-item"
+    [class.nav-item--active]="activePage === 'home'"
+    [attr.aria-current]="activePage === 'home' ? 'page' : null"
+    routerLink="/home"
+  >🏠 <span>Головна</span></a>
+  <a class="nav-item" href="#">👥 <span>Друзі</span></a>
+  <a
+    class="nav-item"
+    [class.nav-item--active]="activePage === 'profile'"
+    [attr.aria-current]="activePage === 'profile' ? 'page' : null"
+    routerLink="/profile"
+  >👤 <span>Профіль</span></a>
+</nav>
