@@ -17,6 +17,7 @@
 
 | Частина | Технології | Призначення |
 | --- | --- | --- |
+| Дизайн | Figma | [UI/UX-макети та прототип інтерфейсу]([https://www.figma.com/...](https://www.figma.com/design/et8uygfHqyPm9AOPgREo1U/%D0%A4%D1%96%D0%B6%D0%BC%D0%B0?node-id=0-1&t=Jt34fwe2iI491mck-1)) |
 | Frontend | Angular, TypeScript, HTML, CSS | Інтерфейс користувача |
 | Backend | Python, FastAPI, Pydantic | REST API, валідація та бізнес-логіка |
 | База даних | SQLite, SQLAlchemy | Зберігання користувачів, сесій і виконання місій |
