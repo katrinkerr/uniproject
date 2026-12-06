@@ -54,7 +54,7 @@
             </div>
             <div class="random__actions">
               <button class="btn btn--blue" (click)="openRandom()">🎲 Ще варіанти</button>
-              <button class="btn btn--cyan" [disabled]="selectedRandomId() === null" (click)="acceptRandom()">
+              <button class="btn btn--cyan" [disabled]="selectedRandomId() === null || loading() || missionActionLoading()" (click)="acceptRandom()">
                 Прийняти виклик
               </button>
             </div>
@@ -101,7 +101,7 @@
                   <span class="mission-pick__icon">{{ categoryOf(g.category).icon }}</span>
                 </div>
                 <p>{{ g.description }}</p>
-                <button class="btn btn--cyan btn--sm" (click)="acceptGenerated()">Прийняти виклик</button>
+                <button class="btn btn--cyan btn--sm" [disabled]="missionActionLoading()" (click)="acceptGenerated()">Прийняти виклик</button>
               } @else {
                 <p class="muted">Обери складність і категорію, щоб отримати місію.</p>
               }
@@ -126,13 +126,30 @@
       <div class="glass panel">
         <h3>Твої місії</h3>
         <p class="muted">Ось, що чекають на тебе вже сьогодні</p>
+        @if (missionLoading()) {
+          <p class="muted">Завантаження твоїх місій...</p>
+        }
+        @if (missionError()) {
+          <p class="request-error" role="alert">{{ missionError() }}</p>
+        }
         <div class="my-missions">
-          @for (m of myMissions(); track m.id) {
+          @for (attempt of myMissions(); track attempt.id) {
             <article class="my-mission">
-              <header>{{ categoryOf(m.category).icon }} <b>{{ categoryOf(m.category).label }}</b>
-                <span class="tag tag--xp">+{{ m.xp }} XP</span></header>
-              <p>{{ m.description }}</p>
+              <header>{{ categoryOf(attempt.mission.category).icon }}
+                <b>{{ categoryOf(attempt.mission.category).label }}</b>
+                <span class="tag tag--xp">+{{ attempt.mission.xp }} XP</span>
+              </header>
+              <p>{{ attempt.mission.description }}</p>
+              <button class="btn btn--cyan btn--sm" type="button"
+                      [disabled]="missionActionLoading()"
+                      (click)="completeMission(attempt.id)">
+                {{ missionActionLoading() ? 'Завершуємо...' : 'Позначити виконаною' }}
+              </button>
             </article>
+          } @empty {
+            @if (!missionLoading() && !missionError()) {
+              <p class="muted">Немає активних місій. Згенеруй нову!</p>
+            }
           }
         </div>
       </div>

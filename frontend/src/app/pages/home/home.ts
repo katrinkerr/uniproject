@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -9,6 +9,8 @@ import {
   MissionApiService,
   MissionCategory,
   MissionDifficulty,
+  ProgressStats,
+  UserMissionAttempt,
 } from '../../services/mission-api.service';
 
 type View = 'home' | 'random' | 'generate';
@@ -22,7 +24,7 @@ interface Category { id: MissionCategory; label: string; icon: string; }
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Home {
+export class Home implements OnInit {
   private readonly missionApi = inject(MissionApiService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -47,8 +49,8 @@ export class Home {
 
   // ---- статистика ----
   readonly streak = signal(0);
-  readonly xp = signal(900);
-  readonly completed = signal(13);
+  readonly xp = signal(0);
+  readonly completed = signal(0);
 
   // ---- рандом ----
   readonly randomOptions = signal<Mission[]>([]);
@@ -64,24 +66,10 @@ export class Home {
   readonly loggingOut = signal(false);
 
   // ---- мої місії / друзі ----
-  readonly myMissions = signal<Mission[]>([
-    {
-      id: 100,
-      title: 'Спортивна місія',
-      description: 'Ідь на велику хвилю',
-      category: 'sport',
-      difficulty: 'easy',
-      xp: 150,
-    },
-    {
-      id: 101,
-      title: 'Місія для себе',
-      description: 'Саморозвиватись.',
-      category: 'mental_health',
-      difficulty: 'medium',
-      xp: 150,
-    },
-  ]);
+  readonly myMissions = signal<UserMissionAttempt[]>([]);
+  readonly missionLoading = signal(true);
+  readonly missionActionLoading = signal(false);
+  readonly missionError = signal('');
 
   readonly friends = [
     { name: 'Qwerty123', status: 'Грає зараз', online: true },
@@ -97,6 +85,35 @@ export class Home {
 
   difficultyLabel(d: MissionDifficulty): string {
     return this.difficulties.find(x => x.id === d)!.label;
+  }
+
+  ngOnInit(): void {
+    this.loadSavedMissions();
+  }
+
+  private loadSavedMissions(): void {
+    this.missionLoading.set(true);
+    this.missionError.set('');
+    forkJoin({
+      missions: this.missionApi.getMyMissions('in_progress'),
+      profile: this.missionApi.getMyProfile(),
+    }).subscribe({
+      next: ({ missions, profile }) => {
+        this.myMissions.set(missions.items);
+        this.applyStats(profile.stats);
+        this.missionLoading.set(false);
+      },
+      error: () => {
+        this.missionLoading.set(false);
+        this.missionError.set('Не вдалося завантажити твої місії та прогрес.');
+      },
+    });
+  }
+
+  private applyStats(stats: ProgressStats): void {
+    this.xp.set(stats.total_xp);
+    this.completed.set(stats.completed_missions);
+    this.streak.set(stats.streak_days);
   }
 
   // ---- навігація між станами ----
@@ -183,8 +200,51 @@ export class Home {
   }
 
   private accept(m: Mission): void {
-    this.myMissions.update(list => [m, ...list.filter(x => x.id !== m.id)].slice(0, 2));
-    this.view.set('home');
+    if (this.missionActionLoading()) return;
+    if (this.myMissions().some(attempt => attempt.status === 'in_progress')) {
+      this.requestError.set('У тебе вже є активна місія. Спочатку заверши її.');
+      return;
+    }
+
+    this.missionActionLoading.set(true);
+    this.requestError.set('');
+    this.missionApi.startMission(m.id).subscribe({
+      next: (attempt) => {
+        this.myMissions.set([attempt]);
+        this.missionActionLoading.set(false);
+        this.view.set('home');
+      },
+      error: (error: unknown) => {
+        this.missionActionLoading.set(false);
+        if (error instanceof HttpErrorResponse && error.status === 409) {
+          this.requestError.set('У тебе вже є активна місія. Спочатку заверши її.');
+          this.loadSavedMissions();
+        } else {
+          this.handleMissionError(error);
+        }
+      },
+    });
+  }
+
+  completeMission(attemptId: number): void {
+    if (this.missionActionLoading()) return;
+    this.missionActionLoading.set(true);
+    this.missionError.set('');
+    this.missionApi.completeMission(attemptId).subscribe({
+      next: ({ stats }) => {
+        this.myMissions.update(list => list.filter(attempt => attempt.id !== attemptId));
+        this.applyStats(stats);
+        this.missionActionLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.missionActionLoading.set(false);
+        this.missionError.set(
+          error instanceof HttpErrorResponse && error.status === 409
+            ? 'Цю місію вже було завершено.'
+            : 'Не вдалося завершити місію. Спробуй ще раз.',
+        );
+      },
+    });
   }
 
   private finishLogout(): void {
@@ -198,6 +258,8 @@ export class Home {
     this.requestError.set(
       status === 401
         ? 'Потрібно увійти до акаунта, щоб отримувати місії.'
+        : status === 409
+          ? 'У тебе вже є активна місія. Спочатку заверши її.'
         : status === 404
           ? 'Для вибраних параметрів немає місії.'
           : status === 0

@@ -8,14 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { AppSidebar } from '../../shared/app-sidebar/app-sidebar';
 import {
   MissionApiService,
   MissionCategory,
+  ProgressStats,
+  UserMissionAttempt,
 } from '../../services/mission-api.service';
-import type { Mission as ApiMission } from '../../services/mission-api.service';
 import { AvatarId } from '../auth.models';
 import { AvatarIconComponent } from '../avatar-icon/avatar-icon.component';
 
@@ -65,8 +65,9 @@ export class Profile implements OnInit {
     name: 'Користувач',
     handle: '@user',
     level: 1,
-    xp: 900,
-    xpMax: 1000,
+    xp: 0,
+    totalXp: 0,
+    xpMax: 500,
     avatar: 'K',
     avatarId: 'cat' as AvatarId,
     photoUrl: '' as string,
@@ -76,6 +77,7 @@ export class Profile implements OnInit {
   readonly missionLoading = signal(true);
   readonly missionError = signal('');
   readonly avatarError = signal('');
+  readonly completingMission = signal<number | null>(null);
 
   readonly progress = computed(() => {
     const { xp, xpMax } = this.user();
@@ -83,17 +85,16 @@ export class Profile implements OnInit {
   });
 
   readonly stats = signal<Stat[]>([
-    { icon: '🔥', value: 2, label: 'Днів поспіль', tone: 'fire' },
-    { icon: '👥', value: 2, label: 'Друзі', tone: 'friends' },
-    { icon: '✔', value: 13, label: 'Виконаних місій', tone: 'done' },
+    { icon: '🔥', value: 0, label: 'Днів поспіль', tone: 'fire' },
+    { icon: '👥', value: 0, label: 'Друзі', tone: 'friends' },
+    { icon: '✔', value: 0, label: 'Виконаних місій', tone: 'done' },
   ]);
 
   readonly missions = signal<ProfileMission[]>([]);
+  readonly recentCompleted = signal<ProfileMission[]>([]);
 
-  readonly friends = signal<Friend[]>([
-    { name: 'Олексійко', handle: '@alex', level: 4, avatarId: 'rabbit' },
-    { name: 'Сергій', handle: '@serhii', level: 2, avatarId: 'wolf' },
-  ]);
+  // No friends API yet; do not show sample accounts as real friends.
+  readonly friends = signal<Friend[]>([]);
 
   ngOnInit(): void {
     this.loadProfile();
@@ -101,27 +102,30 @@ export class Profile implements OnInit {
   }
 
   private loadProfile(): void {
-    this.authService.getCurrentUser().subscribe({
-      next: (currentUser) => {
-        if (!currentUser) {
-          this.profileLoading.set(false);
-          return;
-        }
+    this.profileLoading.set(true);
+    this.profileError.set('');
+    this.missionApi.getMyProfile().subscribe({
+      next: (profile) => {
+        this.profileEmail = profile.email;
+        const fallbackName = profile.email.split('@')[0];
+        const stored = this.getStoredProfile(profile.email);
+        const name = profile.display_name || stored?.name || fallbackName;
+        const nickname = profile.nickname || stored?.nickname || fallbackName;
+        const avatarId = profile.avatar_id || stored?.avatarId;
+        const validAvatar = this.validAvatarId(avatarId) ?? 'cat';
 
-        this.profileEmail = currentUser.email;
-        const localName = currentUser.email.split('@')[0];
-        const storedProfile = this.getStoredProfile(currentUser.email);
-        const photoUrl = this.getStoredPhoto(currentUser.email);
         this.user.update((user) => ({
           ...user,
-          name: storedProfile?.name || localName,
-          handle: storedProfile?.nickname
-            ? `@${storedProfile.nickname}`
-            : `@${localName}`,
-          avatar: (storedProfile?.name || localName).charAt(0).toUpperCase(),
-          avatarId: storedProfile?.avatarId || user.avatarId,
-          photoUrl,
+          name,
+          handle: `@${nickname}`,
+          avatar: name.charAt(0).toUpperCase(),
+          avatarId: validAvatar,
+          photoUrl: this.getStoredPhoto(profile.email),
         }));
+        this.applyStats(profile.stats);
+        this.recentCompleted.set(
+          profile.recent_completed_missions.map((attempt) => this.toProfileMission(attempt)),
+        );
         this.profileLoading.set(false);
       },
       error: (error: unknown) => {
@@ -135,13 +139,33 @@ export class Profile implements OnInit {
     });
   }
 
+  private applyStats(stats: ProgressStats): void {
+    this.user.update((user) => ({
+      ...user,
+      level: stats.level,
+      xp: stats.xp_in_level,
+      xpMax: stats.xp_in_level + stats.xp_to_next_level,
+      totalXp: stats.total_xp,
+    }));
+    this.stats.set([
+      { icon: '🔥', value: stats.streak_days, label: 'Днів поспіль', tone: 'fire' },
+      { icon: '👥', value: this.friends().length, label: 'Друзі', tone: 'friends' },
+      { icon: '✔', value: stats.completed_missions, label: 'Виконаних місій', tone: 'done' },
+    ]);
+  }
+
+  private validAvatarId(id: string | null | undefined): AvatarId | null {
+    if (!id) return null;
+    const known: AvatarId[] = ['fox', 'cat', 'owl', 'bear', 'rabbit', 'wolf'];
+    return known.find((avatar) => avatar === id) ?? null;
+  }
+
   private loadMissions(): void {
-    forkJoin([
-      this.missionApi.getRandomMission(),
-      this.missionApi.getRandomMission(),
-    ]).subscribe({
-      next: (missions) => {
-        this.missions.set(missions.map((mission) => this.toProfileMission(mission)));
+    this.missionLoading.set(true);
+    this.missionError.set('');
+    this.missionApi.getMyMissions('in_progress').subscribe({
+      next: (response) => {
+        this.missions.set(response.items.map((attempt) => this.toProfileMission(attempt)));
         this.missionLoading.set(false);
       },
       error: () => {
@@ -151,13 +175,13 @@ export class Profile implements OnInit {
     });
   }
 
-  private toProfileMission(mission: ApiMission): ProfileMission {
+  private toProfileMission(attempt: UserMissionAttempt): ProfileMission {
     return {
-      id: mission.id,
-      category: this.categoryLabel(mission.category),
-      categoryTone: mission.category === 'sport' ? 'sport' : 'creative',
-      title: mission.title,
-      xp: mission.xp,
+      id: attempt.id, // ID спроби — ним завершуємо місію
+      category: this.categoryLabel(attempt.mission.category),
+      categoryTone: attempt.mission.category === 'sport' ? 'sport' : 'creative',
+      title: attempt.mission.title,
+      xp: attempt.mission.xp,
     };
   }
 
@@ -186,8 +210,27 @@ export class Profile implements OnInit {
   }
 
   completeMission(id: number): void {
-    this.missions.update((list) => list.filter((m) => m.id !== id));
-    this.user.update((u) => ({ ...u, xp: Math.min(u.xpMax, u.xp + 30) }));
+    if (this.completingMission() !== null) return;
+    this.completingMission.set(id);
+    this.missionError.set('');
+    this.missionApi.completeMission(id).subscribe({
+      next: ({ stats, user_mission }) => {
+        this.recentCompleted.update((list) =>
+          [this.toProfileMission(user_mission), ...list].slice(0, 5),
+        );
+        this.missions.update((items) => items.filter((item) => item.id !== id));
+        this.applyStats(stats);
+        this.completingMission.set(null);
+      },
+      error: (error: unknown) => {
+        this.completingMission.set(null);
+        this.missionError.set(
+          error instanceof HttpErrorResponse && error.status === 409
+            ? 'Місію вже завершено. Онови сторінку.'
+            : 'Не вдалося завершити місію. Спробуй ще раз.',
+        );
+      },
+    });
   }
 
   startSurvey(): void {
