@@ -57,7 +57,10 @@ describe('Profile — FE-70', () => {
     authService.endSession();
   });
 
-  function flushInitialLoad(attempts: unknown[] = []): void {
+  function flushInitialLoad(
+    attempts: unknown[] = [],
+    stats: typeof baseStats = baseStats,
+  ): void {
     const req = http.expectOne(`${baseUrl}/users/me`);
     expect(req.request.headers.get('Authorization')).toBe('Bearer test-token');
     req.flush({
@@ -66,7 +69,7 @@ describe('Profile — FE-70', () => {
       display_name: 'Тестовий користувач',
       nickname: 'tester',
       avatar_id: 'cat',
-      stats: baseStats,
+      stats,
       recent_completed_missions: [],
     });
     const missions = http.expectOne(r =>
@@ -83,9 +86,55 @@ describe('Profile — FE-70', () => {
     expect(html).toContain('@tester');
     expect(html).toContain('Рівень 2');
     expect(html).toContain('30/500 XP');
-    expect(html).toContain('530 xp');
+    expect(html).toContain('530 XP');
+    expect(html).toContain('До рівня 3 — 470 XP');
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('[role="progressbar"]');
+    expect(bar?.getAttribute('aria-valuenow')).toBe('30');
+    expect(bar?.getAttribute('aria-valuemax')).toBe('500');
     expect(html).toContain('Планка з віршем');
     expect(component.stats()[0].value).toBe(3);
+  });
+
+  it('FE-66: displays server streak and statistics only after loading', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Завантажуємо статистику...');
+    expect(page.querySelector('.stat--fire')).toBeNull();
+    flushInitialLoad([]);
+    const fire = page.querySelector<HTMLElement>('.stat--fire');
+    expect(fire?.textContent).toContain('3');
+    expect(fire?.textContent).toContain('Днів поспіль');
+    expect(component.stats()[2].value).toBe(11);
+  });
+
+  it('FE-65: updates level bar correctly at the 500 XP threshold', () => {
+    flushInitialLoad([exampleAttempt], {
+      ...baseStats,
+      total_xp: 970,
+      level: 2,
+      xp_in_level: 470,
+      xp_to_next_level: 30,
+    });
+    component.completeMission(42);
+    http.expectOne(`${baseUrl}/users/me/missions/42/complete`).flush({
+      user_mission: { ...exampleAttempt, status: 'completed', earned_xp: 30 },
+      stats: {
+        ...baseStats,
+        total_xp: 1000,
+        level: 3,
+        xp_in_level: 0,
+        xp_to_next_level: 500,
+        completed_missions: 12,
+        active_missions: 0,
+      },
+    });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Рівень 3');
+    expect(page.textContent).toContain('0/500 XP');
+    expect(page.textContent).toContain('До рівня 4 — 500 XP');
+    expect(page.textContent).toContain('1000 XP');
+    expect(page.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('0');
+    expect(component.progress()).toBe(0);
   });
 
   it('completes a saved attempt, not a catalog mission ID', () => {

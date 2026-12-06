@@ -47,10 +47,19 @@ export class Home implements OnInit {
     { id: 'hard', label: 'Складна' },
   ];
 
-  // ---- статистика ----
-  readonly streak = signal(0);
-  readonly xp = signal(0);
-  readonly completed = signal(0);
+  // ---- статистика лише з GET /users/me ----
+  readonly progressStats = signal<ProgressStats | null>(null);
+  readonly streak = computed(() => this.progressStats()?.streak_days ?? 0);
+  readonly xp = computed(() => this.progressStats()?.total_xp ?? 0);
+  readonly completed = computed(() => this.progressStats()?.completed_missions ?? 0);
+  readonly levelProgressPercent = computed(() => {
+    const stats = this.progressStats();
+    if (!stats) return 0;
+    const xpPerLevel = stats.xp_in_level + stats.xp_to_next_level;
+    return xpPerLevel > 0
+      ? Math.min(100, Math.max(0, (stats.xp_in_level / xpPerLevel) * 100))
+      : 0;
+  });
 
   // ---- рандом ----
   readonly randomOptions = signal<Mission[]>([]);
@@ -94,6 +103,7 @@ export class Home implements OnInit {
   private loadSavedMissions(): void {
     this.missionLoading.set(true);
     this.missionError.set('');
+    this.progressStats.set(null);
     forkJoin({
       missions: this.missionApi.getMyMissions('in_progress'),
       profile: this.missionApi.getMyProfile(),
@@ -111,9 +121,7 @@ export class Home implements OnInit {
   }
 
   private applyStats(stats: ProgressStats): void {
-    this.xp.set(stats.total_xp);
-    this.completed.set(stats.completed_missions);
-    this.streak.set(stats.streak_days);
+    this.progressStats.set(stats);
   }
 
   // ---- навігація між станами ----

@@ -41,37 +41,49 @@
         @if (profileError()) {
           <p class="profile__status profile__status--error" role="alert">{{ profileError() }}</p>
         }
-        <span class="level-chip">Рівень {{ user().level }}</span>
-        <div class="progress-row">
-          <div
-            class="bar"
-            role="progressbar"
-            [attr.aria-valuenow]="user().xp"
-            aria-valuemin="0"
-            [attr.aria-valuemax]="user().xpMax"
-          >
-            <div class="bar__fill" [style.width.%]="progress()"></div>
+        @if (!profileLoading() && !profileError()) {
+          <span class="level-chip">Рівень {{ user().level }}</span>
+          <div class="progress-row">
+            <div
+              class="bar"
+              role="progressbar"
+              [attr.aria-label]="'Прогрес до рівня ' + (user().level + 1)"
+              [attr.aria-valuenow]="user().xp"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="user().xpMax"
+            >
+              <div class="bar__fill" [style.width.%]="progress()"></div>
+            </div>
+            <span class="hero__xp-text">{{ user().xp }}/{{ user().xpMax }} XP</span>
           </div>
-          <span class="hero__xp-text">{{ user().xp }}/{{ user().xpMax }} XP</span>
-        </div>
+          <p class="hero__next-level">До рівня {{ user().level + 1 }} — {{ xpToNextLevel() }} XP</p>
+        }
       </div>
 
-      <div class="hero__score" aria-label="{{ user().totalXp }} досвіду">
-        <span class="hero__star" aria-hidden="true"></span>
-        <strong>{{ user().totalXp }} xp</strong>
-      </div>
+      @if (!profileLoading() && !profileError()) {
+        <div class="hero__score" aria-label="{{ user().totalXp }} досвіду">
+          <span class="hero__star" aria-hidden="true"></span>
+          <strong>{{ user().totalXp }} XP</strong>
+        </div>
+      }
     </section>
 
-    <section class="stats" aria-label="Статистика">
-      @for (s of stats(); track s.label) {
-        <article class="card stat stat--{{ s.tone }}">
-          <span class="stat__icon" aria-hidden="true">{{ s.icon }}</span>
-          <div class="stat__text">
-            <strong class="stat__value">{{ s.value }}</strong>
-            <span class="stat__label">{{ s.label }}</span>
-          </div>
-          <span class="stat__ghost" aria-hidden="true">{{ s.icon }}</span>
-        </article>
+    <section class="stats" aria-label="Статистика" [attr.aria-busy]="profileLoading()">
+      @if (profileLoading()) {
+        <p class="stats__state" role="status">Завантажуємо статистику...</p>
+      } @else if (profileError()) {
+        <p class="stats__state stats__state--error" role="alert">Статистика недоступна.</p>
+      } @else {
+        @for (s of stats(); track s.label) {
+          <article class="card stat stat--{{ s.tone }}">
+            <span class="stat__icon" aria-hidden="true">{{ s.icon }}</span>
+            <div class="stat__text">
+              <strong class="stat__value">{{ s.value }}</strong>
+              <span class="stat__label" [attr.title]="s.tone === 'fire' ? 'Стрік рахується за днями з виконаними місіями' : null">{{ s.label }}</span>
+            </div>
+            <span class="stat__ghost" aria-hidden="true">{{ s.icon }}</span>
+          </article>
+        }
       }
     </section>
 
