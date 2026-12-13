@@ -288,4 +288,49 @@ describe('Home — FE-68', () => {
     expect(authService.isAuthenticated()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
+
+  it('shows recent completed missions from the existing profile response', () => {
+    const completedAttempt: UserMissionAttempt = {
+      ...exampleAttempt,
+      status: 'completed',
+      completed_at: '2026-12-06T09:15:00Z',
+      earned_xp: 30,
+    };
+    flushInitialLoad([], {
+      ...profile,
+      recent_completed_missions: [completedAttempt],
+    });
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Останні перемоги');
+    expect(page.querySelectorAll('.recent__item')).toHaveLength(1);
+    expect(page.querySelector('.recent__item')?.textContent).toContain('Планка з віршем');
+    expect(page.querySelector('.recent__item')?.textContent).toContain('+30 XP');
+    http.expectNone(`${baseUrl}/users/me`); // Already included in initial load.
+  });
+
+  it('adds a newly completed mission to the visible history without another API call', () => {
+    flushInitialLoad([exampleAttempt]);
+    component.completeMission(17);
+    http.expectOne(`${baseUrl}/users/me/missions/17/complete`).flush({
+      user_mission: { ...exampleAttempt, status: 'completed', earned_xp: 30 },
+      stats: { ...profile.stats, total_xp: 110, completed_missions: 3, active_missions: 0 },
+    });
+    fixture.detectChanges();
+
+    expect(component.recentCompleted()).toHaveLength(1);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.recent__item')?.textContent)
+      .toContain('Планка з віршем');
+    http.expectNone(`${baseUrl}/users/me`);
+  });
+
+  it('offers a working generate button when the active mission list is empty', () => {
+    flushInitialLoad([]);
+    const page = fixture.nativeElement as HTMLElement;
+    const button = page.querySelector<HTMLButtonElement>('.empty-missions button');
+    expect(button).not.toBeNull();
+    button?.click();
+    expect(component.view()).toBe('generate');
+  });
+
 });
