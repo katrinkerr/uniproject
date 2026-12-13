@@ -15,7 +15,7 @@
 
   <app-sidebar activePage="home" />
 
-  <main class="content">
+  <main class="content" [class.content--dashboard]="view() === 'home'">
     <!-- ГОЛОВНА КАРТКА: міняється залежно від стану -->
     <section class="hero glass">
       @switch (view()) {
@@ -200,7 +200,13 @@
             </article>
           } @empty {
             @if (!missionLoading() && !missionError()) {
-              <p class="muted">Немає активних місій. Згенеруй нову!</p>
+              <div class="empty-missions">
+                <span class="empty-missions__icon" aria-hidden="true">✦</span>
+                <p class="muted">Немає активних місій. Згенеруй нову!</p>
+                <button class="btn btn--outline btn--sm" type="button" (click)="openGenerate()">
+                  Обрати місію
+                </button>
+              </div>
             }
           }
         </div>
@@ -218,5 +224,46 @@
         </ul>
       </div>
     </section>
+
+    <!-- Реальні останні виконання з GET /users/me; без нового API-запиту. -->
+    @if (view() === 'home') {
+      <section class="recent glass" aria-label="Останні завершені місії">
+        <div class="recent__header">
+          <div>
+            <p class="recent__overline">ТВІЙ ПРОГРЕС</p>
+            <h3>Останні перемоги</h3>
+            <p class="muted">Завдання, які ти вже виконав</p>
+          </div>
+          <button class="recent__profile" type="button" (click)="openProfile()">
+            Переглянути профіль <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        @if (missionLoading()) {
+          <p class="muted" role="status">Завантажуємо історію місій...</p>
+        } @else if (missionError()) {
+          <p class="muted" role="alert">Історія місій тимчасово недоступна.</p>
+        } @else if (recentCompleted().length > 0) {
+          <div class="recent__grid">
+            @for (attempt of recentCompleted(); track attempt.id) {
+              <article class="recent__item">
+                <span class="recent__icon" aria-hidden="true">
+                  {{ categoryOf(attempt.mission.category).icon }}
+                </span>
+                <div class="recent__body">
+                  <strong>{{ attempt.mission.title }}</strong>
+                  <span>{{ categoryOf(attempt.mission.category).label }}</span>
+                </div>
+                <span class="recent__xp">+{{ attempt.earned_xp }} XP</span>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="recent__empty">
+            <span aria-hidden="true">🏆</span>
+            <p>Твої перші перемоги з'являться тут після завершення місії.</p>
+          </div>
+        }
+      </section>
+    }
   </main>
 </div>

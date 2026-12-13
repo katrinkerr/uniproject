@@ -1,0 +1,84 @@
+[1mdiff --git a/backend/src/plot_api/missions.py b/backend/src/plot_api/missions.py[m
+[1mindex 7a55b63..132b38e 100644[m
+[1m--- a/backend/src/plot_api/missions.py[m
+[1m+++ b/backend/src/plot_api/missions.py[m
+[36m@@ -1,12 +1,14 @@[m
+ """Random missions for PLOT (source: «Список місій 2.0.docx»)."""[m
+ [m
+[32m+[m[32mimport json[m
+ import random[m
+[31m-from typing import Literal[m
+[32m+[m[32mfrom typing import Annotated, Literal[m
+ [m
+ from fastapi import APIRouter, Depends, HTTPException[m
+ from pydantic import BaseModel[m
+ [m
+ from plot_api.auth import get_current_user[m
+[32m+[m[32mfrom plot_api.models import SessionLocal, User, UserQuestionnaire[m
+ [m
+ [m
+ router = APIRouter(prefix="/missions", tags=["Missions"])[m
+[36m@@ -322,3 +324,63 @@[m [mdef get_random_mission([m
+         )[m
+ [m
+     return random.choice(matching_missions)[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@router.get("/personalized", response_model=MissionResponse)[m
+[32m+[m[32mdef get_personalized_mission([m
+[32m+[m[32m    current_user: Annotated[User, Depends(get_current_user)],[m
+[32m+[m[32m) -> MissionResponse:[m
+[32m+[m[32m    """Pick a random catalog mission matching the signed-in user's questionnaire.[m
+[32m+[m
+[32m+[m[32m    The questionnaire may contain other fields, but mission selection currently[m
+[32m+[m[32m    uses only ``categories`` (a non-empty list) and ``difficulty`` (optional).[m
+[32m+[m[32m    """[m
+[32m+[m[32m    with SessionLocal() as db:[m
+[32m+[m[32m        questionnaire = db.get(UserQuestionnaire, current_user.id)[m
+[32m+[m[32m        if questionnaire is None:[m
+[32m+[m[32m            raise HTTPException(status_code=404, detail="Questionnaire not completed")[m
+[32m+[m[32m        answers = json.loads(questionnaire.answers_json)[m
+[32m+[m
+[32m+[m[32m    allowed_categories = {mission.category for mission in MISSIONS}[m
+[32m+[m[32m    allowed_difficulties = {mission.difficulty for mission in MISSIONS}[m
+[32m+[m[32m    raw_categories = answers.get("categories")[m
+[32m+[m[32m    raw_difficulty = answers.get("difficulty")[m
+[32m+[m
+[32m+[m[32m    if raw_categories is None and raw_difficulty is None:[m
+[32m+[m[32m        raise HTTPException([m
+[32m+[m[32m            status_code=422, detail="Questionnaire has no mission preferences"[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    categories = None[m
+[32m+[m[32m    if raw_categories is not None:[m
+[32m+[m[32m        if ([m
+[32m+[m[32m            not isinstance(raw_categories, list)[m
+[32m+[m[32m            or not raw_categories[m
+[32m+[m[32m            or any([m
+[32m+[m[32m                not isinstance(value, str) or value not in allowed_categories[m
+[32m+[m[32m                for value in raw_categories[m
+[32m+[m[32m            )[m
+[32m+[m[32m        ):[m
+[32m+[m[32m            raise HTTPException([m
+[32m+[m[32m                status_code=422, detail="Invalid questionnaire categories"[m
+[32m+[m[32m            )[m
+[32m+[m[32m        categories = set(raw_categories)[m
+[32m+[m
+[32m+[m[32m    if raw_difficulty is not None and ([m
+[32m+[m[32m        not isinstance(raw_difficulty, str)[m
+[32m+[m[32m        or raw_difficulty not in allowed_difficulties[m
+[32m+[m[32m    ):[m
+[32m+[m[32m        raise HTTPException([m
+[32m+[m[32m            status_code=422, detail="Invalid questionnaire difficulty"[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    matching = [[m
+[32m+[m[32m        mission for mission in MISSIONS[m
+[32m+[m[32m        if (categories is None or mission.category in categories)[m
+[32m+[m[32m        and (raw_difficulty is None or mission.difficulty == raw_difficulty)[m
+[32m+[m[32m    ][m
+[32m+[m[32m    if not matching:[m
+[32m+[m[32m        raise HTTPException([m
+[32m+[m[32m            status_code=404, detail="No matching missions available"[m
+[32m+[m[32m        )[m
+[32m+[m[32m    return random.choice(matching)[m

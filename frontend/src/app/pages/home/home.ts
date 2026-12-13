@@ -76,6 +76,7 @@ export class Home implements OnInit {
 
   // ---- мої місії / друзі ----
   readonly myMissions = signal<UserMissionAttempt[]>([]);
+  readonly recentCompleted = signal<UserMissionAttempt[]>([]);
   readonly missionLoading = signal(true);
   readonly missionActionLoading = signal(false);
   readonly missionError = signal('');
@@ -104,12 +105,14 @@ export class Home implements OnInit {
     this.missionLoading.set(true);
     this.missionError.set('');
     this.progressStats.set(null);
+    this.recentCompleted.set([]);
     forkJoin({
       missions: this.missionApi.getMyMissions('in_progress'),
       profile: this.missionApi.getMyProfile(),
     }).subscribe({
       next: ({ missions, profile }) => {
         this.myMissions.set(missions.items);
+        this.recentCompleted.set(profile.recent_completed_missions.slice(0, 5));
         this.applyStats(profile.stats);
         this.missionLoading.set(false);
       },
@@ -154,6 +157,10 @@ export class Home implements OnInit {
 
   openQuestionnaire(): void {
     void this.router.navigate(['/questionnaire']);
+  }
+
+  openProfile(): void {
+    void this.router.navigate(['/profile']);
   }
 
   openPersonalized(): void {
@@ -266,8 +273,11 @@ export class Home implements OnInit {
     this.missionActionLoading.set(true);
     this.missionError.set('');
     this.missionApi.completeMission(attemptId).subscribe({
-      next: ({ stats }) => {
+      next: ({ stats, user_mission }) => {
         this.myMissions.update(list => list.filter(attempt => attempt.id !== attemptId));
+        this.recentCompleted.update(list =>
+          [user_mission, ...list.filter(attempt => attempt.id !== user_mission.id)].slice(0, 5),
+        );
         this.applyStats(stats);
         this.missionActionLoading.set(false);
       },
