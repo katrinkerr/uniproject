@@ -81,8 +81,11 @@ export class Profile implements OnInit {
 
   readonly progress = computed(() => {
     const { xp, xpMax } = this.user();
-    return Math.min(100, Math.round((xp / xpMax) * 100));
+    return Math.min(100, Math.max(0, (xp / Math.max(1, xpMax)) * 100));
   });
+  readonly xpToNextLevel = computed(() =>
+    Math.max(0, this.user().xpMax - this.user().xp),
+  );
 
   readonly stats = signal<Stat[]>([
     { icon: '🔥', value: 0, label: 'Днів поспіль', tone: 'fire' },

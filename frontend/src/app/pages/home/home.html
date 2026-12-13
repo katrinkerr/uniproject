@@ -111,15 +111,36 @@
       }
     </section>
 
-    <!-- СТАТИСТИКА -->
-    <section class="stats">
-      <div class="stat glass"><span class="stat__ic stat__ic--fire" aria-hidden="true">🔥</span>
-        <div><b class="stat__n stat__n--orange">{{ streak() }}</b><span>Днів поспіль</span></div></div>
-      <div class="stat glass"><span class="stat__ic" aria-hidden="true">⭐</span>
-        <div><b class="stat__n">{{ xp() }}</b><span>XP</span></div></div>
-      <div class="stat glass"><span class="stat__ic stat__ic--ok" aria-hidden="true">✔</span>
-        <div><b class="stat__n stat__n--green">{{ completed() }}</b><span>Виконаних місій</span></div></div>
-    </section>
+    <!-- RMG-65 / RMG-66: статистика та рівень із бекенду -->
+    @if (progressStats(); as stats) {
+      <section class="stats" aria-label="Статистика користувача">
+        <div class="stat glass"><span class="stat__ic stat__ic--fire" aria-hidden="true">🔥</span>
+          <div><b class="stat__n stat__n--orange">{{ streak() }}</b><span>Днів поспіль</span></div></div>
+        <div class="stat glass"><span class="stat__ic" aria-hidden="true">⭐</span>
+          <div><b class="stat__n">{{ xp() }}</b><span>Загальний XP</span></div></div>
+        <div class="stat glass"><span class="stat__ic stat__ic--ok" aria-hidden="true">✔</span>
+          <div><b class="stat__n stat__n--green">{{ completed() }}</b><span>Виконаних місій</span></div></div>
+      </section>
+      <section class="level-progress glass" aria-label="Прогрес рівня">
+        <div class="level-progress__heading">
+          <strong>Рівень {{ stats.level }}</strong>
+          <span>{{ stats.xp_in_level }}/{{ stats.xp_in_level + stats.xp_to_next_level }} XP</span>
+        </div>
+        <div class="level-progress__bar"
+             role="progressbar"
+             [attr.aria-label]="'Прогрес до рівня ' + (stats.level + 1)"
+             [attr.aria-valuenow]="stats.xp_in_level"
+             aria-valuemin="0"
+             [attr.aria-valuemax]="stats.xp_in_level + stats.xp_to_next_level">
+          <div class="level-progress__fill" [style.width.%]="levelProgressPercent()"></div>
+        </div>
+        <p class="level-progress__next">До рівня {{ stats.level + 1 }} залишилося {{ stats.xp_to_next_level }} XP</p>
+      </section>
+    } @else if (missionLoading()) {
+      <p class="stats-status" role="status">Завантажуємо XP, рівень і стрік...</p>
+    } @else {
+      <p class="stats-status stats-status--error" role="alert">Не вдалося отримати статистику з сервера.</p>
+    }
 
     <!-- МОЇ МІСІЇ + ДРУЗІ -->
     <section class="lower">

@@ -259,6 +259,12 @@ p {
   color: #ffaaaa;
 }
 
+.hero__next-level {
+  margin: 5px 0 0;
+  color: #bdd5ff;
+  font-size: 10px;
+}
+
 .hero__score {
   height: 78px;
   border-left: 1px solid rgba(255, 255, 255, 0.05);
@@ -291,6 +297,15 @@ p {
   gap: 14px;
   height: 70px;
 }
+
+.stats__state {
+  grid-column: 1 / -1;
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+.stats__state--error { color: #ffaaaa; }
 
 .stat {
   position: relative;

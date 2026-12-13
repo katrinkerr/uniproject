@@ -68,13 +68,16 @@ describe('Home — FE-68', () => {
     authService.endSession();
   });
 
-  function flushInitialLoad(attempts: UserMissionAttempt[] = []): void {
+  function flushInitialLoad(
+    attempts: UserMissionAttempt[] = [],
+    profileData: UserProfile = profile,
+  ): void {
     const missionReq = http.expectOne(req =>
       req.url === `${baseUrl}/users/me/missions` && req.params.get('status') === 'in_progress',
     );
     expect(missionReq.request.headers.get('Authorization')).toBe('Bearer test-token');
     missionReq.flush({ items: attempts });
-    http.expectOne(`${baseUrl}/users/me`).flush(profile);
+    http.expectOne(`${baseUrl}/users/me`).flush(profileData);
     fixture.detectChanges();
   }
 
@@ -114,6 +117,76 @@ describe('Home — FE-68', () => {
     expect(component.myMissions()).toEqual([]);
     expect(component.xp()).toBe(110);
     expect(component.completed()).toBe(3);
+  });
+
+  it('FE-65/66: displays backend level, progress bar, total XP and streak', () => {
+    const profileData: UserProfile = {
+      ...profile,
+      stats: {
+        ...profile.stats,
+        total_xp: 525,
+        level: 2,
+        xp_in_level: 25,
+        xp_to_next_level: 475,
+        streak_days: 4,
+      },
+    };
+    flushInitialLoad([], profileData);
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Рівень 2');
+    expect(page.textContent).toContain('25/500 XP');
+    expect(page.textContent).toContain('До рівня 3 залишилося 475 XP');
+    expect(component.xp()).toBe(525);
+    expect(component.streak()).toBe(4);
+    const bar = page.querySelector<HTMLElement>('[role="progressbar"]');
+    expect(bar?.getAttribute('aria-valuenow')).toBe('25');
+    expect(bar?.getAttribute('aria-valuemax')).toBe('500');
+    expect(bar?.querySelector<HTMLElement>('.level-progress__fill')?.style.width).toBe('5%');
+  });
+
+  it('FE-65/66: refreshes progress and daily streak after completing a mission', () => {
+    flushInitialLoad([exampleAttempt], {
+      ...profile,
+      stats: {
+        ...profile.stats,
+        total_xp: 470,
+        level: 1,
+        xp_in_level: 470,
+        xp_to_next_level: 30,
+      },
+    });
+    component.completeMission(17);
+    http.expectOne(`${baseUrl}/users/me/missions/17/complete`).flush({
+      user_mission: { ...exampleAttempt, status: 'completed', earned_xp: 30 },
+      stats: {
+        ...profile.stats,
+        total_xp: 500,
+        level: 2,
+        xp_in_level: 0,
+        xp_to_next_level: 500,
+        completed_missions: 3,
+        active_missions: 0,
+        streak_days: 3,
+      },
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent || '';
+    expect(text).toContain('Рівень 2');
+    expect(text).toContain('0/500 XP');
+    expect(component.xp()).toBe(500);
+    expect(component.streak()).toBe(3);
+    expect(component.completed()).toBe(3);
+    expect(component.levelProgressPercent()).toBe(0);
+  });
+
+  it('FE-66: does not show a misleading zero streak while loading or on API error', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Завантажуємо XP, рівень і стрік...');
+    http.expectOne(req => req.url === `${baseUrl}/users/me/missions`).flush({ items: [] });
+    http.expectOne(`${baseUrl}/users/me`).flush({}, { status: 500, statusText: 'Server error' });
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Не вдалося отримати статистику з сервера.');
+    expect(page.querySelector('[role="progressbar"]')).toBeNull();
   });
 
   it('logs out using the existing AuthService', () => {
