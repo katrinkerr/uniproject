@@ -1,21 +1,113 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Profile } from './profile';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
-describe('Profile', () => {
+import { Profile } from './profile';
+import { AuthService } from '../../services/auth.service';
+
+const baseUrl = 'http://127.0.0.1:8000';
+const exampleAttempt = {
+  id: 42,
+  mission: {
+    id: 2,
+    title: 'Планка з віршем',
+    description: 'Прочитай вірш у планці',
+    category: 'sport',
+    difficulty: 'easy',
+    xp: 30,
+  },
+  status: 'in_progress',
+  started_at: '2026-12-06T09:00:00Z',
+  completed_at: null,
+  earned_xp: 0,
+};
+const baseStats = {
+  total_xp: 530,
+  level: 2,
+  xp_in_level: 30,
+  xp_to_next_level: 470,
+  completed_missions: 11,
+  active_missions: 1,
+  streak_days: 3,
+};
+
+describe('Profile — FE-70', () => {
   let component: Profile;
   let fixture: ComponentFixture<Profile>;
+  let http: HttpTestingController;
+  let authService: AuthService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Profile],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
+    http = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
+    authService.startSession('test-token');
     fixture = TestBed.createComponent(Profile);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    http.verify();
+    authService.endSession();
+  });
+
+  function flushInitialLoad(attempts: unknown[] = []): void {
+    const req = http.expectOne(`${baseUrl}/users/me`);
+    expect(req.request.headers.get('Authorization')).toBe('Bearer test-token');
+    req.flush({
+      id: 1,
+      email: 'user@example.com',
+      display_name: 'Тестовий користувач',
+      nickname: 'tester',
+      avatar_id: 'cat',
+      stats: baseStats,
+      recent_completed_missions: [],
+    });
+    const missions = http.expectOne(r =>
+      r.url === `${baseUrl}/users/me/missions` && r.params.get('status') === 'in_progress',
+    );
+    missions.flush({ items: attempts });
+    fixture.detectChanges();
+  }
+
+  it('renders the real profile, streak, level and current mission', () => {
+    flushInitialLoad([exampleAttempt]);
+    const html = (fixture.nativeElement as HTMLElement).textContent || '';
+    expect(html).toContain('Тестовий користувач');
+    expect(html).toContain('@tester');
+    expect(html).toContain('Рівень 2');
+    expect(html).toContain('30/500 XP');
+    expect(html).toContain('530 xp');
+    expect(html).toContain('Планка з віршем');
+    expect(component.stats()[0].value).toBe(3);
+  });
+
+  it('completes a saved attempt, not a catalog mission ID', () => {
+    flushInitialLoad([exampleAttempt]);
+    component.completeMission(42);
+    const request = http.expectOne(`${baseUrl}/users/me/missions/42/complete`);
+    expect(request.request.method).toBe('POST');
+    request.flush({
+      user_mission: { ...exampleAttempt, status: 'completed', earned_xp: 30 },
+      stats: {
+        ...baseStats,
+        total_xp: 560,
+        xp_in_level: 60,
+        xp_to_next_level: 440,
+        completed_missions: 12,
+        active_missions: 0,
+      },
+    });
+    expect(component.missions()).toEqual([]);
+    expect(component.user().totalXp).toBe(560);
+    expect(component.user().xp).toBe(60);
+    expect(component.stats()[2].value).toBe(12);
+    expect(component.recentCompleted()[0].id).toBe(42);
   });
 });

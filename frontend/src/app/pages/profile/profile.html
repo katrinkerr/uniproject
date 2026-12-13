@@ -56,9 +56,9 @@
         </div>
       </div>
 
-      <div class="hero__score" aria-label="{{ user().xp }} досвіду">
+      <div class="hero__score" aria-label="{{ user().totalXp }} досвіду">
         <span class="hero__star" aria-hidden="true"></span>
-        <strong>{{ user().xp }} xp</strong>
+        <strong>{{ user().totalXp }} xp</strong>
       </div>
     </section>
 
@@ -117,11 +117,32 @@
                 <strong>{{ m.title }}</strong>
               </div>
               <span class="mission__xp">+{{ m.xp }} XP</span>
-              <button class="btn btn--small" type="button" (click)="completeMission(m.id)">Виконати</button>
+              <button class="btn btn--small" type="button"
+                      [disabled]="completingMission() !== null"
+                      (click)="completeMission(m.id)">
+                {{ completingMission() === m.id ? 'Завершуємо...' : 'Виконати' }}
+              </button>
             </li>
           } @empty {
             @if (!missionLoading() && !missionError()) {
               <li class="missions__empty">Усі місії виконано.</li>
+            }
+          }
+        </ul>
+        <h3 class="missions__recent-title">Останні виконані</h3>
+        <ul class="missions__list">
+          @for (m of recentCompleted(); track m.id) {
+            <li class="mission">
+              <span class="mission__icon" aria-hidden="true">{{ categoryIcon(m.category) }}</span>
+              <div class="mission__main">
+                <span class="mission__category">{{ m.category }}</span>
+                <strong>{{ m.title }}</strong>
+              </div>
+              <span class="mission__xp">+{{ m.xp }} XP</span>
+            </li>
+          } @empty {
+            @if (!profileLoading() && !profileError()) {
+              <li class="missions__empty">Завершених місій поки немає.</li>
             }
           }
         </ul>

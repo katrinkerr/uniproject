@@ -629,3 +629,6 @@ p {
   line-height: 0.9;
 }
 
+
+/* Brief completion history (FE-70), reusing the existing mission cards. */
+.missions__recent-title { margin: 16px 0 0; font-size: 12px; }

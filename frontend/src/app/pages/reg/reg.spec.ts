@@ -28,7 +28,7 @@ describe('RegisterComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should register valid details and navigate to login', () => {
+  it('should register and automatically log in', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
     fillRegistrationForm(fixture);
@@ -41,7 +41,14 @@ describe('RegisterComponent', () => {
     });
     request.flush({ id: 1, email: 'andrii@example.com' }, { status: 201, statusText: 'Created' });
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    // Registration flow now logs in automatically before opening the dashboard.
+    const loginRequest = httpTestingController.expectOne('http://127.0.0.1:8000/auth/login');
+    expect(loginRequest.request.body).toEqual({
+      email: 'andrii@example.com',
+      password: 'MyPassword123!',
+    });
+    loginRequest.flush({ access_token: 'test-token', token_type: 'bearer' });
+    expect(navigateSpy).toHaveBeenCalledWith(['/home']);
   });
 
   it('should show a clear error when the registration server is unavailable', () => {
