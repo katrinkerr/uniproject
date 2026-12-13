@@ -222,6 +222,62 @@ describe('Home — FE-68', () => {
     expect(page.querySelector('[role="progressbar"]')).toBeNull();
   });
 
+  it('RMG-71: does not start another mission when one is already in progress', () => {
+    flushInitialLoad([exampleAttempt]);
+    component.openGenerate();
+    component.category.set('education');
+    component.generate();
+    http.expectOne(req => req.url === `${baseUrl}/missions/random`).flush({
+      ...exampleMission,
+      id: 7,
+      category: 'education',
+    });
+
+    component.acceptGenerated();
+    http.expectNone(req => req.method === 'POST' && req.url === `${baseUrl}/users/me/missions`);
+    expect(component.myMissions()).toEqual([exampleAttempt]);
+    expect(component.requestError()).toContain('вже є активна місія');
+  });
+
+  it('RMG-71: guards against a double click on Start before the server responds', () => {
+    flushInitialLoad([]);
+    component.openGenerate();
+    component.category.set('sport');
+    component.generate();
+    http.expectOne(req => req.url === `${baseUrl}/missions/random`).flush(exampleMission);
+
+    component.acceptGenerated();
+    component.acceptGenerated();
+    const requests = http.match(req =>
+      req.method === 'POST' && req.url === `${baseUrl}/users/me/missions`,
+    );
+    expect(requests.length).toBe(1);
+    expect(requests[0].request.body).toEqual({ mission_id: 2 });
+    requests[0].flush(exampleAttempt, { status: 201, statusText: 'Created' });
+    expect(component.myMissions()[0].id).toBe(17);
+  });
+
+  it('RMG-71: recovers the active mission when the server rejects a duplicate start', () => {
+    flushInitialLoad([]);
+    component.openGenerate();
+    component.category.set('sport');
+    component.generate();
+    http.expectOne(req => req.url === `${baseUrl}/missions/random`).flush(exampleMission);
+
+    component.acceptGenerated();
+    http.expectOne(`${baseUrl}/users/me/missions`).flush(
+      { detail: 'Already has active mission' },
+      { status: 409, statusText: 'Conflict' },
+    );
+
+    http.expectOne(req =>
+      req.url === `${baseUrl}/users/me/missions` && req.params.get('status') === 'in_progress',
+    ).flush({ items: [exampleAttempt] });
+    http.expectOne(`${baseUrl}/users/me`).flush(profile);
+    expect(component.myMissions()[0].id).toBe(17);
+    expect(component.missionActionLoading()).toBe(false);
+  });
+
   it('logs out using the existing AuthService', () => {
     flushInitialLoad([]);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
