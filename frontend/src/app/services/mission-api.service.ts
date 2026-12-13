@@ -90,6 +90,15 @@ export class MissionApiService {
       .get<Mission>(`${this.baseUrl}/missions/random`, { params, headers })
       .pipe(timeout({ first: 15000 }));
   }
+  /** Підбирає місію за відповідями анкети поточного користувача. */
+  getPersonalizedMission(): Observable<Mission> {
+    return this.http
+      .get<Mission>(`${this.baseUrl}/missions/personalized`, {
+        headers: this.authorizationHeaders(),
+      })
+      .pipe(timeout({ first: 15000 }));
+  }
+
   /** Створює спробу в SQLite. Відправляємо ID місії з каталогу. */
   startMission(missionId: number): Observable<UserMissionAttempt> {
     return this.http

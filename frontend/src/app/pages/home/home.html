@@ -27,6 +27,8 @@
           <div class="hero__buttons">
             <button class="btn btn--violet" (click)="openGenerate()">✦ Згенерувати місію</button>
             <button class="btn btn--blue" (click)="openRandom()">🎲 Рандом</button>
+            <button class="btn btn--cyan" type="button" (click)="openPersonalized()">✨ Місія для мене</button>
+            <button class="btn btn--outline" type="button" (click)="openQuestionnaire()">⚙ Мої інтереси</button>
           </div>
         }
 
@@ -58,6 +60,35 @@
                 Прийняти виклик
               </button>
             </div>
+          </div>
+        }
+
+        @case ('personalized') {
+          <button class="back" (click)="back()" aria-label="Назад">←</button>
+          <div class="personalized-result">
+            <h2>Персональна місія</h2>
+            @if (loading()) {
+              <p class="muted" role="status">Підбираємо місію за твоїми інтересами...</p>
+            }
+            @if (requestError()) {
+              <p class="request-error" role="alert">{{ requestError() }}</p>
+              <button class="btn btn--outline" type="button" (click)="openQuestionnaire()">Налаштувати інтереси</button>
+            }
+            @if (generated(); as mission) {
+              <div class="result glass-inner">
+                <div class="mission-pick__head">
+                  <span class="tag" [attr.data-d]="mission.difficulty">{{ difficultyLabel(mission.difficulty) }}</span>
+                  <span class="tag tag--xp">+{{ mission.xp }} XP</span>
+                  <span class="mission-pick__icon">{{ categoryOf(mission.category).icon }}</span>
+                </div>
+                <strong>{{ mission.title }}</strong>
+                <p>{{ mission.description }}</p>
+                <button class="btn btn--cyan btn--sm" type="button" [disabled]="missionActionLoading()"
+                        (click)="acceptGenerated()">Прийняти виклик</button>
+              </div>
+              <button class="btn btn--blue" type="button" [disabled]="loading()"
+                      (click)="openPersonalized()">Інша місія</button>
+            }
           </div>
         }
 
