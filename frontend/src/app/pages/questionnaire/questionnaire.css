@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #edf4ff;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+
+.questionnaire-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 0%, #11307a 0%, #0a1a44 70%);
+  padding: 28px clamp(16px, 5vw, 60px) 64px;
+}
+
+.questionnaire-header {
+  max-width: 900px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo { font-weight: 800; letter-spacing: .08em; font-size: 1.2rem; }
+.back-link { color: #b3cbff; font-weight: 700; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+.questionnaire-card {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 38px);
+  background: linear-gradient(160deg, rgba(60, 110, 220, .28), rgba(20, 50, 130, .35));
+  border: 1px solid rgba(120, 170, 255, .3);
+  border-radius: 24px;
+  box-shadow: 0 12px 34px rgba(0, 10, 40, .2);
+}
+
+h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); margin: 0 0 10px; }
+.eyebrow { color: #a78bfa; letter-spacing: .13em; font-weight: 800; font-size: .75rem; }
+.intro { color: #bdcdef; line-height: 1.6; margin-bottom: 30px; }
+.options-group { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
+legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 8px; }
+.hint { color: #9eb3df; margin: 0 0 12px; font-size: .85rem; }
+.categories, .difficulties { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice {
+  border-radius: 14px;
+  border: 1px solid rgba(160, 198, 255, .3);
+  background: rgba(8, 23, 63, .6);
+  color: #eff5ff;
+  padding: 12px 16px;
+  font: 700 .95rem 'Nunito', system-ui, sans-serif;
+  cursor: pointer;
+}
+.choice--selected {
+  background: linear-gradient(90deg, #4d79d4, #694de4);
+  border-color: #b2c4ff;
+  box-shadow: 0 0 0 1px rgba(178, 196, 255, .3);
+}
+.choice:focus-visible, .save-button:focus-visible, .home-button:focus-visible {
+  outline: 3px solid #7cdcff;
+  outline-offset: 3px;
+}
+.choice:disabled, .save-button:disabled { opacity: .55; cursor: not-allowed; }
+.message { padding: 12px 14px; border-radius: 12px; margin: 10px 0; }
+.message--error { color: #ffd3d3; background: rgba(150, 30, 40, .4); }
+.message--success { color: #b5ffd5; background: rgba(20, 100, 70, .4); }
+.actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.save-button, .home-button {
+  display: inline-block;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  font: 800 .94rem 'Nunito', system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+.save-button { cursor: pointer; color: #091e41; background: linear-gradient(90deg, #62bbff, #a78bfa); }
+.home-button { color: #e8f4ff; background: rgba(255,255,255,.12); }
+@media (max-width: 600px) {
+  .questionnaire-page { padding: 18px 14px 35px; }
+  .questionnaire-card { padding: 20px 16px; }
+  .questionnaire-header { align-items: start; }
+}

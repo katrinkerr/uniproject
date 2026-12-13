@@ -1,7 +1,5 @@
 """SQLite connection and the User model for PLOT."""
 
-from sqlalchemy import Text
-
 from datetime import datetime
 from pathlib import Path
 
@@ -10,7 +8,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from sqlalchemy import event
 
-from sqlalchemy import CheckConstraint, Index, text
+from sqlalchemy import CheckConstraint, Index, Text, text
 # Put plot.db directly in backend/, regardless of where the app is launched.
 DB_FILE = Path(__file__).resolve().parents[2] / "plot.db"
 engine = create_engine(f"sqlite:///{DB_FILE}")
@@ -116,22 +114,14 @@ class UserMission(Base):
         default=0,
     )
 
+
 class UserQuestionnaire(Base):
     """One saved questionnaire per user."""
 
     __tablename__ = "user_questionnaires"
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        primary_key=True,
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-
-    answers_json: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
-    )
-
-    updated_at: Mapped[int] = mapped_column(
-        Integer,
-        nullable=False,
-    )
+    answers_json: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[int] = mapped_column(Integer, nullable=False)

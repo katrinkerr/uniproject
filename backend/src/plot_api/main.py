@@ -15,9 +15,7 @@ from plot_api.missions import router as missions_router
 from plot_api.user_missions import router as user_missions_router
 
 from plot_api.profile import router as profile_router
-
 from plot_api.questionnaire import router as questionnaire_router
-
 def create_app() -> FastAPI:
     settings = get_settings()
 

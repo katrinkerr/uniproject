@@ -13,7 +13,7 @@ import {
   UserMissionAttempt,
 } from '../../services/mission-api.service';
 
-type View = 'home' | 'random' | 'generate';
+type View = 'home' | 'random' | 'generate' | 'personalized';
 interface Category { id: MissionCategory; label: string; icon: string; }
 
 @Component({
@@ -47,10 +47,19 @@ export class Home implements OnInit {
     { id: 'hard', label: 'Складна' },
   ];
 
-  // ---- статистика ----
-  readonly streak = signal(0);
-  readonly xp = signal(0);
-  readonly completed = signal(0);
+  // ---- статистика лише з GET /users/me ----
+  readonly progressStats = signal<ProgressStats | null>(null);
+  readonly streak = computed(() => this.progressStats()?.streak_days ?? 0);
+  readonly xp = computed(() => this.progressStats()?.total_xp ?? 0);
+  readonly completed = computed(() => this.progressStats()?.completed_missions ?? 0);
+  readonly levelProgressPercent = computed(() => {
+    const stats = this.progressStats();
+    if (!stats) return 0;
+    const xpPerLevel = stats.xp_in_level + stats.xp_to_next_level;
+    return xpPerLevel > 0
+      ? Math.min(100, Math.max(0, (stats.xp_in_level / xpPerLevel) * 100))
+      : 0;
+  });
 
   // ---- рандом ----
   readonly randomOptions = signal<Mission[]>([]);
@@ -94,6 +103,7 @@ export class Home implements OnInit {
   private loadSavedMissions(): void {
     this.missionLoading.set(true);
     this.missionError.set('');
+    this.progressStats.set(null);
     forkJoin({
       missions: this.missionApi.getMyMissions('in_progress'),
       profile: this.missionApi.getMyProfile(),
@@ -111,9 +121,7 @@ export class Home implements OnInit {
   }
 
   private applyStats(stats: ProgressStats): void {
-    this.xp.set(stats.total_xp);
-    this.completed.set(stats.completed_missions);
-    this.streak.set(stats.streak_days);
+    this.progressStats.set(stats);
   }
 
   // ---- навігація між станами ----
@@ -142,6 +150,33 @@ export class Home implements OnInit {
 
   back(): void {
     this.view.set('home');
+  }
+
+  openQuestionnaire(): void {
+    void this.router.navigate(['/questionnaire']);
+  }
+
+  openPersonalized(): void {
+    this.view.set('personalized');
+    this.generated.set(null);
+    this.loading.set(true);
+    this.requestError.set('');
+    this.missionApi.getPersonalizedMission().subscribe({
+      next: mission => {
+        this.generated.set(mission);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.loading.set(false);
+          this.requestError.set(
+            'Анкета не заповнена або немає місій за твоїми інтересами. Зміни налаштування.',
+          );
+        } else {
+          this.handleMissionError(error);
+        }
+      },
+    });
   }
 
   openSettings(): void {
