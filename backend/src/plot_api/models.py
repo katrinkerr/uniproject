@@ -1,5 +1,7 @@
 """SQLite connection and the User model for PLOT."""
 
+from sqlalchemy import Text
+
 from datetime import datetime
 from pathlib import Path
 
@@ -112,4 +114,24 @@ class UserMission(Base):
         Integer,
         nullable=False,
         default=0,
+    )
+
+class UserQuestionnaire(Base):
+    """One saved questionnaire per user."""
+
+    __tablename__ = "user_questionnaires"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    answers_json: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    updated_at: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
     )
