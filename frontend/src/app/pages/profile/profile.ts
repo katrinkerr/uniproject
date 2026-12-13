@@ -244,10 +244,6 @@ export class Profile implements OnInit {
     void this.router.navigate(['/settings']);
   }
 
-  addFriend(): void {
-    // TODO: відкрити діалог додавання друга
-  }
-
   editAvatar(input: HTMLInputElement): void {
     input.click();
   }
