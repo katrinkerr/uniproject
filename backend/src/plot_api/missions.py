@@ -1,12 +1,14 @@
 """Random missions for PLOT (source: «Список місій 2.0.docx»)."""
 
+import json
 import random
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from plot_api.auth import get_current_user
+from plot_api.models import SessionLocal, User, UserQuestionnaire
 
 
 router = APIRouter(prefix="/missions", tags=["Missions"])
@@ -322,3 +324,63 @@ def get_random_mission(
         )
 
     return random.choice(matching_missions)
+
+
+@router.get("/personalized", response_model=MissionResponse)
+def get_personalized_mission(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> MissionResponse:
+    """Pick a random catalog mission matching the signed-in user's questionnaire.
+
+    The questionnaire may contain other fields, but mission selection currently
+    uses only ``categories`` (a non-empty list) and ``difficulty`` (optional).
+    """
+    with SessionLocal() as db:
+        questionnaire = db.get(UserQuestionnaire, current_user.id)
+        if questionnaire is None:
+            raise HTTPException(status_code=404, detail="Questionnaire not completed")
+        answers = json.loads(questionnaire.answers_json)
+
+    allowed_categories = {mission.category for mission in MISSIONS}
+    allowed_difficulties = {mission.difficulty for mission in MISSIONS}
+    raw_categories = answers.get("categories")
+    raw_difficulty = answers.get("difficulty")
+
+    if raw_categories is None and raw_difficulty is None:
+        raise HTTPException(
+            status_code=422, detail="Questionnaire has no mission preferences"
+        )
+
+    categories = None
+    if raw_categories is not None:
+        if (
+            not isinstance(raw_categories, list)
+            or not raw_categories
+            or any(
+                not isinstance(value, str) or value not in allowed_categories
+                for value in raw_categories
+            )
+        ):
+            raise HTTPException(
+                status_code=422, detail="Invalid questionnaire categories"
+            )
+        categories = set(raw_categories)
+
+    if raw_difficulty is not None and (
+        not isinstance(raw_difficulty, str)
+        or raw_difficulty not in allowed_difficulties
+    ):
+        raise HTTPException(
+            status_code=422, detail="Invalid questionnaire difficulty"
+        )
+
+    matching = [
+        mission for mission in MISSIONS
+        if (categories is None or mission.category in categories)
+        and (raw_difficulty is None or mission.difficulty == raw_difficulty)
+    ]
+    if not matching:
+        raise HTTPException(
+            status_code=404, detail="No matching missions available"
+        )
+    return random.choice(matching)
