@@ -1,0 +1,64 @@
+<main class="questionnaire-page">
+  <header class="questionnaire-header">
+    <span class="logo">PLOT.</span>
+    <a routerLink="/home" class="back-link">← До головної</a>
+  </header>
+
+  <section class="questionnaire-card" aria-labelledby="questionnaire-title">
+    <p class="eyebrow">ТВОЇ ІНТЕРЕСИ</p>
+    <h1 id="questionnaire-title">Налаштуй персональні місії</h1>
+    <p class="intro">Обери цікаві тобі напрямки й бажану складність — ми підберемо місії з каталогу PLOT.</p>
+
+    @if (loading()) {
+      <p role="status" class="notice">Завантажуємо твої налаштування...</p>
+    } @else {
+      <fieldset class="options-group">
+        <legend>Що тобі цікаво?</legend>
+        <p class="hint">Можна вибрати декілька категорій.</p>
+        <div class="categories">
+          @for (option of categories; track option.id) {
+            <button
+              type="button"
+              class="choice"
+              [class.choice--selected]="isSelected(option.id)"
+              [attr.aria-pressed]="isSelected(option.id)"
+              [disabled]="saving()"
+              (click)="toggleCategory(option.id)"
+            >
+              <span aria-hidden="true">{{ option.icon }}</span> {{ option.name }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="options-group">
+        <legend>Яка складність підходить?</legend>
+        <p class="hint">Можеш залишити «Будь-яка» — тоді складність не обмежується.</p>
+        <div class="difficulties">
+          <button type="button" class="choice" [class.choice--selected]="difficulty() === null"
+                  [attr.aria-pressed]="difficulty() === null" [disabled]="saving()"
+                  (click)="selectDifficulty(null)">Будь-яка</button>
+          @for (option of difficulties; track option.id) {
+            <button type="button" class="choice" [class.choice--selected]="difficulty() === option.id"
+                    [attr.aria-pressed]="difficulty() === option.id" [disabled]="saving()"
+                    (click)="selectDifficulty(option.id)">{{ option.name }}</button>
+          }
+        </div>
+      </fieldset>
+
+      @if (errorMessage()) {
+        <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (savedMessage()) {
+        <p class="message message--success" role="status">{{ savedMessage() }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="save-button" [disabled]="!canSave() || saving()"
+                (click)="save()">{{ saving() ? 'Збереження...' : 'Зберегти відповіді' }}</button>
+        @if (saved()) {
+          <a routerLink="/home" class="home-button">Перейти до персональних місій →</a>
+        }
+      </div>
+    }
+  </section>
+</main>

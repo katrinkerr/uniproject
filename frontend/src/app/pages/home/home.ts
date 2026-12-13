@@ -13,7 +13,7 @@ import {
   UserMissionAttempt,
 } from '../../services/mission-api.service';
 
-type View = 'home' | 'random' | 'generate';
+type View = 'home' | 'random' | 'generate' | 'personalized';
 interface Category { id: MissionCategory; label: string; icon: string; }
 
 @Component({
@@ -150,6 +150,33 @@ export class Home implements OnInit {
 
   back(): void {
     this.view.set('home');
+  }
+
+  openQuestionnaire(): void {
+    void this.router.navigate(['/questionnaire']);
+  }
+
+  openPersonalized(): void {
+    this.view.set('personalized');
+    this.generated.set(null);
+    this.loading.set(true);
+    this.requestError.set('');
+    this.missionApi.getPersonalizedMission().subscribe({
+      next: mission => {
+        this.generated.set(mission);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.loading.set(false);
+          this.requestError.set(
+            'Анкета не заповнена або немає місій за твоїми інтересами. Зміни налаштування.',
+          );
+        } else {
+          this.handleMissionError(error);
+        }
+      },
+    });
   }
 
   openSettings(): void {

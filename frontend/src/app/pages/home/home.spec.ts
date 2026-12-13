@@ -105,6 +105,39 @@ describe('Home — FE-68', () => {
     expect(component.view()).toBe('home');
   });
 
+  it('RMG-82: requests a personalized mission with the current Bearer token', () => {
+    flushInitialLoad([]);
+    component.openPersonalized();
+    const request = http.expectOne(`${baseUrl}/missions/personalized`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+    request.flush(exampleMission);
+    fixture.detectChanges();
+
+    expect(component.view()).toBe('personalized');
+    expect(component.generated()).toEqual(exampleMission);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Прийняти виклик');
+
+    component.acceptGenerated();
+    const startRequest = http.expectOne(`${baseUrl}/users/me/missions`);
+    expect(startRequest.request.body).toEqual({ mission_id: exampleMission.id });
+    startRequest.flush(exampleAttempt, { status: 201, statusText: 'Created' });
+    expect(component.myMissions()[0].id).toBe(17);
+  });
+
+  it('RMG-82: shows a link to questionnaire when no personalized mission is available', () => {
+    flushInitialLoad([]);
+    component.openPersonalized();
+    http.expectOne(`${baseUrl}/missions/personalized`).flush({ detail: 'No matching missions' }, {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    fixture.detectChanges();
+    expect(component.generated()).toBeNull();
+    expect(component.requestError()).toContain('Анкета не заповнена');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Налаштувати інтереси');
+  });
+
   it('completes the saved attempt and updates XP from the server', () => {
     flushInitialLoad([exampleAttempt]);
     component.completeMission(17);
