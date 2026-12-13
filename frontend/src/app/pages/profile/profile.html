@@ -176,10 +176,9 @@
             </div>
           </article>
         }
-        <button class="friend friend--add" type="button" (click)="addFriend()">
-          <span class="friend__plus">+</span>
-          <span>Додати друга</span>
-        </button>
+        @empty {
+          <p class="friends__empty">Друзі поки недоступні.</p>
+        }
       </div>
     </section>
   </main>

@@ -626,22 +626,11 @@ p {
   color: var(--muted);
 }
 
-.friend--add {
-  min-width: 105px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  border: 1px dashed rgba(160, 205, 255, 0.48);
-  background: transparent;
-  text-align: center;
-  cursor: pointer;
-  color: #dceaff;
-  font-size: 8px;
-}
-
-.friend__plus {
-  font-size: 25px;
-  line-height: 0.9;
+/* RMG-88: add-friend action removed; keep read-only friends area for future use. */
+.friends__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 

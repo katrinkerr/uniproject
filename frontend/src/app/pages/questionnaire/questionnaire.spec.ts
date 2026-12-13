@@ -79,6 +79,44 @@ describe('Questionnaire page — RMG-82', () => {
     http.expectNone(req => req.method === 'PUT');
   });
 
+  it('RMG-71: prevents a second save while the first PUT is pending', () => {
+    http.expectOne(url).flush({ detail: 'Not Found' }, {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    component.toggleCategory('sport');
+    component.save();
+    component.save();
+    expect(component.saving()).toBe(true);
+
+    const requests = http.match(req => req.method === 'PUT' && req.url === url);
+    expect(requests.length).toBe(1);
+    requests[0].flush({
+      answers: { categories: ['sport'] },
+      updated_at: '2026-12-13T12:00:00Z',
+    });
+    expect(component.saving()).toBe(false);
+    expect(component.saved()).toBe(true);
+  });
+
+  it('RMG-71: keeps choices editable after the API rejects invalid answers', () => {
+    http.expectOne(url).flush({ detail: 'Not Found' }, {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    component.toggleCategory('sport');
+    component.save();
+    http.expectOne(url).flush({ detail: 'Invalid request' }, {
+      status: 422,
+      statusText: 'Unprocessable Content',
+    });
+
+    expect(component.saving()).toBe(false);
+    expect(component.saved()).toBe(false);
+    expect(component.errorMessage()).toContain('Перевір вибрані параметри');
+    expect(component.isSelected('sport')).toBe(true);
+  });
+
   it('reports a server error and keeps the questionnaire editable', () => {
     http.expectOne(url).flush({ detail: 'Questionnaire not completed' }, {
       status: 404,

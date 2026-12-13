@@ -95,6 +95,14 @@ describe('Profile — FE-70', () => {
     expect(component.stats()[0].value).toBe(3);
   });
 
+  it('RMG-88: has no add-friend action and explains the empty list', () => {
+    flushInitialLoad([]);
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.friend--add')).toBeNull();
+    expect(page.textContent).not.toContain('Додати друга');
+    expect(page.textContent).toContain('Друзі поки недоступні.');
+  });
+
   it('FE-66: displays server streak and statistics only after loading', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).toContain('Завантажуємо статистику...');
