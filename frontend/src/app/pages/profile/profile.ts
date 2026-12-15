@@ -237,7 +237,7 @@ export class Profile implements OnInit {
   }
 
   startSurvey(): void {
-    void this.router.navigate(['/']);
+    void this.router.navigate(['/questionnaire']);
   }
 
   openSettings(): void {

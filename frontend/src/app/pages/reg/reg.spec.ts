@@ -28,6 +28,45 @@ describe('RegisterComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('blocks registration when password confirmation does not match', () => {
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const fill = (id: string, value: string) => {
+      const field = page.querySelector<HTMLInputElement>(id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    fill('#email', 'andrii@example.com');
+    fill('#password', 'MyPassword123!');
+    fill('#confirmPassword', 'Different123!');
+    page.querySelector<HTMLButtonElement>('button.auth-button[type="button"]')!.click();
+    fixture.detectChanges();
+
+    expect(page.textContent).toContain('Паролі не збігаються');
+    expect(page.querySelector('#confirmPassword')).not.toBeNull();
+    httpTestingController.expectNone('http://127.0.0.1:8000/auth/register');
+  });
+
+  it('shows and hides passwords independently during registration', () => {
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const password = page.querySelector<HTMLInputElement>('#password')!;
+    const confirmation = page.querySelector<HTMLInputElement>('#confirmPassword')!;
+    const showPassword = page.querySelector<HTMLButtonElement>(
+      '[aria-label="Показати пароль"]',
+    )!;
+    showPassword.click();
+    fixture.detectChanges();
+    expect(password.type).toBe('text');
+    expect(confirmation.type).toBe('password');
+
+    page.querySelector<HTMLButtonElement>(
+      '[aria-label="Показати підтвердження пароля"]',
+    )!.click();
+    fixture.detectChanges();
+    expect(confirmation.type).toBe('text');
+  });
+
   it('should register and automatically log in', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
@@ -81,7 +120,8 @@ function fillRegistrationForm(fixture: ComponentFixture<RegisterComponent>): voi
 
   enterValue('#email', 'andrii@example.com');
   enterValue('#password', 'MyPassword123!');
-  element.querySelector<HTMLButtonElement>('button[type="button"]')?.click();
+  enterValue('#confirmPassword', 'MyPassword123!');
+  element.querySelector<HTMLButtonElement>('button.auth-button[type="button"]')?.click();
   fixture.detectChanges();
   element.querySelector<HTMLButtonElement>('[role="radio"]')?.click();
   enterValue('#name', 'Andrii');

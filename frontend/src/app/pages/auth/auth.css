@@ -70,6 +70,41 @@
     box-shadow 0.15s;
 }
 
+/* Keep password controls accessible and avoid overlapping the typed text. */
+.field__password {
+  position: relative;
+}
+
+.field__password input {
+  padding-right: 100px;
+}
+
+.field__password-toggle {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #2563eb;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field__password-toggle:hover {
+  background: #edf4ff;
+}
+
+.field__password-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .field input:focus {
   outline: 0;
   border-color: #3b82f6;

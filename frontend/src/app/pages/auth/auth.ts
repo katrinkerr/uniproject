@@ -23,6 +23,11 @@ export class Auth {
   protected readonly isInvalid = isControlInvalid;
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly showPassword = signal(false);
+
+  protected togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
 
   protected readonly form = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
