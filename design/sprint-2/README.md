@@ -23,24 +23,24 @@ Sprint 2 — UX/UI Design
 Результати роботи
 
 1. Доопрацьований макет і дизайн головної сторінки
-(https://github.com/user-attachments/files/36398156/1.pdf)
+<img width="1440" height="900" alt="Головна сторінка - Найголовніша (1)" src="https://github.com/user-attachments/assets/87ebdd05-af3c-44a8-a01e-e54155ddf9cb" />
+
 
 
 2. Оновлений дизайн профілю користувача
-<img width="1440" height="900" alt="профіль користувача(2)" src="https://github.com/user-attachments/assets/84899888-3e68-4e4b-b84b-d613cb23807d" />
+<img width="1440" height="900" alt="профіль користувача (1)" src="https://github.com/user-attachments/assets/4778cd0b-e702-4f99-bdd1-bc2111e9ad07" />
 
 
 3. Дизайн випадкового вибору місій
-<img width="1440" height="900" alt="Головна_сторінка_Коли_рандом_або_індивідуальні_місії" src="https://github.com/user-attachments/assets/d18b229d-dbf3-4de9-9d95-55315c21b3dd" />
+<img width="1440" height="900" alt="Головна сторінка - Коли рандом" src="https://github.com/user-attachments/assets/95bcc3a0-77ba-4dd1-9d38-b870eea8bdae" />
 
 
 4. Дизайн самостійного вибору місій
-<img width="1440" height="900" alt="Головна_сторінка_Коли_генерація" src="https://github.com/user-attachments/assets/85516b6b-d744-42ba-b2a6-ebc05bee6b74" />
+<img width="1440" height="900" alt="Головна_сторінка_Коли_генерація (1)" src="https://github.com/user-attachments/assets/c849366d-9455-4d31-9213-7f8c12f8897a" />
 
 
 5. Детальна інформація про місію
-<img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_ВЕЛИКЕ" src="https://github.com/user-attachments/assets/d486a0c4-58a0-4a6a-b987-aa5b13b4dc93" />
-<img width="1440" height="900" alt="Головна сторінка - Підтвердження (1)" src="https://github.com/user-attachments/assets/8b425f17-3224-416e-b9df-0357c815670a" />
-<img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_маленьке" src="https://github.com/user-attachments/assets/17bf306e-6959-44d5-b9ed-2aecd209de1e" />
+<img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_коли_маленьке" src="https://github.com/user-attachments/assets/18327722-ca88-4264-8782-012d8cf848fb" />
+<img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_коли_ВЕЛИКЕ" src="https://github.com/user-attachments/assets/acc677ca-27ed-44c4-9085-ab4e3c8b14ba" />
 
    
