@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { isControlInvalid } from '../auth-form.utils';
@@ -13,6 +19,12 @@ import { AVATARS } from '../avatar.constants';
 type RegisterStep = 'account' | 'character';
 
 const NICKNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
+
+function passwordsMatch(form: AbstractControl): ValidationErrors | null {
+  return form.get('password')?.value === form.get('confirmPassword')?.value
+    ? null
+    : { passwordMismatch: true };
+}
 
 @Component({
   selector: 'app-register',
@@ -34,21 +46,36 @@ export class RegisterComponent {
   protected readonly step = signal<RegisterStep>('account');
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirmPassword = signal(false);
+
+  protected togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
+
+  protected toggleConfirmPasswordVisibility(): void {
+    this.showConfirmPassword.update((visible) => !visible);
+  }
 
   protected readonly form = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
+    confirmPassword: ['', Validators.required],
     name: ['', [Validators.required, Validators.maxLength(30)]],
     nickname: ['', [Validators.required, Validators.pattern(NICKNAME_PATTERN)]],
     avatarId: this.formBuilder.control<AvatarId | null>(null, Validators.required),
-  });
+  }, { validators: passwordsMatch });
 
   protected goToCharacterStep(): void {
-    const { email, password } = this.form.controls;
+    const { email, password, confirmPassword } = this.form.controls;
     email.markAsTouched();
     password.markAsTouched();
+    confirmPassword.markAsTouched();
 
-    if (email.invalid || password.invalid) {
+    if (
+      email.invalid || password.invalid || confirmPassword.invalid ||
+      this.form.hasError('passwordMismatch')
+    ) {
       return;
     }
 
@@ -76,7 +103,14 @@ export class RegisterComponent {
       return;
     }
 
-    const request: RegisterRequest = { ...profile, avatarId };
+    // Confirmation is client-only; never include it in the registration API payload.
+    const request: RegisterRequest = {
+      email: profile.email,
+      password: profile.password,
+      name: profile.name,
+      nickname: profile.nickname,
+      avatarId,
+    };
 
     this.isLoading.set(true);
     this.errorMessage.set(null);

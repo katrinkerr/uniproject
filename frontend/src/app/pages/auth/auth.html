@@ -25,14 +25,23 @@
 
       <div class="field">
         <label for="password">Пароль</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="••••••••"
-          autocomplete="current-password"
-          [class.field__input--invalid]="isInvalid(form.controls.password)"
-        />
+        <div class="field__password">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            [class.field__input--invalid]="isInvalid(form.controls.password)"
+          />
+          <button
+            class="field__password-toggle"
+            type="button"
+            [attr.aria-label]="showPassword() ? 'Приховати пароль' : 'Показати пароль'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="togglePasswordVisibility()"
+          >{{ showPassword() ? 'Сховати' : 'Показати' }}</button>
+        </div>
         @if (isInvalid(form.controls.password)) {
           <small class="field__error">Пароль має містити щонайменше 8 символів</small>
         }

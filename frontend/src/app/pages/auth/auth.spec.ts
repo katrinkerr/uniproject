@@ -34,6 +34,23 @@ describe('Auth', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('shows and hides the sign-in password without submitting the form', () => {
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const field = page.querySelector<HTMLInputElement>('#password')!;
+    const toggle = page.querySelector<HTMLButtonElement>(
+      '[aria-label="Показати пароль"]',
+    )!;
+    expect(field.type).toBe('password');
+    toggle.click();
+    fixture.detectChanges();
+    expect(field.type).toBe('text');
+    expect(toggle.getAttribute('aria-label')).toBe('Приховати пароль');
+    toggle.click();
+    fixture.detectChanges();
+    expect(field.type).toBe('password');
+  });
+
   it('should login, start a session and navigate home after valid form input', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
