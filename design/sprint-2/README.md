@@ -42,5 +42,6 @@ Sprint 2 — UX/UI Design
 5. Детальна інформація про місію
 <img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_коли_маленьке" src="https://github.com/user-attachments/assets/18327722-ca88-4264-8782-012d8cf848fb" />
 <img width="1440" height="900" alt="Головна_сторінка_Деталі_завдання_коли_ВЕЛИКЕ" src="https://github.com/user-attachments/assets/acc677ca-27ed-44c4-9085-ab4e3c8b14ba" />
+<img width="1440" height="900" alt="Головна сторінка - Підтвердження (2)" src="https://github.com/user-attachments/assets/9f9189d3-354f-4842-acb1-53aa7e69ad79" />
 
    
