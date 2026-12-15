@@ -26,4 +26,4 @@
 ### **3. Кнопка «Індивідуальні місії» на головній сторінці**
 
 <img width="1440" height="900" alt="Головна сторінка - Найголовніша (3)" src="https://github.com/user-attachments/assets/b2edf09c-65a1-4da6-8b0d-5cca3e32a757" />
-```
+
