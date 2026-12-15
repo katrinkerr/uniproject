@@ -23,7 +23,7 @@ Sprint 2 — UX/UI Design
 Результати роботи
 
 1. Доопрацьований макет і дизайн головної сторінки
-[Фіжма (1).pdf](https://github.com/user-attachments/files/36398156/1.pdf)
+(https://github.com/user-attachments/files/36398156/1.pdf)
 
 
 2. Оновлений дизайн профілю користувача
