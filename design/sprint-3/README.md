@@ -18,20 +18,18 @@ Sprint 3 — UX/UI Design
  Результати роботи
 
 1. Головна сторінка після виконання завдання
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
+<img width="1440" height="900" alt="Головна_сторінка_Після_підтвердив (1)" src="https://github.com/user-attachments/assets/f3178abb-386c-4ddf-ab34-4741ded77966" />
 
 2. Система XP, рівнів і стріків
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
+<img width="1440" height="900" alt="система рівнів (1)" src="https://github.com/user-attachments/assets/3ea11364-e1ae-4ab0-9568-f5b40fb2a484" />
 
 3. Сторінка налаштувань
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
+<img width="1440" height="900" alt="Налаштування (1)" src="https://github.com/user-attachments/assets/01d49856-da14-46fa-a5a1-f05746cf5bb2" />
+<img width="1440" height="900" alt="видалення акаунту (1)" src="https://github.com/user-attachments/assets/320c5ed4-61af-455c-9382-fa36bba7cafa" />
 
 4. UX-сценарій додавання друзів
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-<img width="1440" height="900" alt="Головна сторінка - Найголовніша (2)" src="https://github.com/user-attachments/assets/0bbfd611-4dd6-405a-91dc-569e66689323" />
-
+<img width="1440" height="900" alt="Додавання друзів (1)" src="https://github.com/user-attachments/assets/e23e0f70-a1c6-4a00-8b08-0e7dc0deb868" />
+<img width="1440" height="900" alt="Додавання друзів загрузка (1)" src="https://github.com/user-attachments/assets/165d7e20-1837-43ab-8406-6046ee109d83" />
+<img width="1440" height="900" alt="Додавання друзів (1)" src="https://github.com/user-attachments/assets/bbf3a21c-50a8-4e39-83f6-b4511a52fd98" />
+<img width="1440" height="900" alt="Додавання друзів вже знайшло (1)" src="https://github.com/user-attachments/assets/c22c1f2d-feca-40a7-8001-7d2f2d475ae3" />
 
