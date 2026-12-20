@@ -61,6 +61,6 @@
 <img width="1440" height="900" alt="Додавання друзів не знайдено (2)" src="https://github.com/user-attachments/assets/0172d7dc-379c-4266-87a7-cfa92a816fe5" />
 
 ### **11. Анкета користувача та дизайн персоналізованих місій**
-<img width="1440" height="900" alt="Анкета (1)" src="https://github.com/user-attachments/assets/146d6147-c21c-4f6e-b6e6-b16c181b770d" />
+<img width="1440" height="900" alt="Анкета_реалістична_для_реалізації" src="https://github.com/user-attachments/assets/beceb2d7-c14f-4917-8e0a-64011bfd3d1f" />
 <img width="1440" height="900" alt="Головна сторінка - Найголовніша (4)" src="https://github.com/user-attachments/assets/4ae58179-6286-41e4-ad5b-08331e65ef07" />
 <img width="1440" height="900" alt="Головна_сторінка_Коли_рандом_або_індивідуальні_місії (2)" src="https://github.com/user-attachments/assets/04ee7eae-1e7f-41f0-832d-998673d487d5" />
