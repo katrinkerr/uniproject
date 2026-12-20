@@ -23,7 +23,7 @@
 
 ### **1. Головна сторінка після виконання завдання**
 
-<img width="1440" height="900" alt="Головна_сторінка_Після_підтвердив (4)" src="https://github.com/user-attachments/assets/1ac4e9e2-b474-40e2-8d7c-c9076434aea0" />
+<img width="1440" height="900" alt="Головна_сторінка_Після_підтвердив (5)" src="https://github.com/user-attachments/assets/23ff01b3-9b66-469b-84be-95a91a5ab651" />
 
 ### **2. Система XP, рівнів і стріків**
 
